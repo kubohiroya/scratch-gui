@@ -227,6 +227,7 @@ class Stage extends React.Component {
         if (this.props.disableEditingTargetChange) {
             return;
         }
+        if (getHostIntegration()?.canSelectStageSprite?.(this.props.vm) === false) return;
         const {x, y} = getEventXY(e);
         // Set editing target from cursor position, if clicking on a sprite.
         const mousePosition = [x - this.rect.left, y - this.rect.top];
@@ -449,7 +450,7 @@ class Stage extends React.Component {
     onStopDrag (mouseX, mouseY) {
         const dragId = this.state.dragId;
         const commonStopDragActions = () => {
-            this.props.vm.stopDrag(dragId);
+            this.props.vm.stopDrag(dragId, getHostIntegration()?.canSelectStageSprite?.(this.props.vm));
             this.setState({
                 isDragging: false,
                 dragOffset: null,
