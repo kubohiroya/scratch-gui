@@ -413,6 +413,7 @@ class Stage extends React.Component {
     }
     onStartDrag (x, y) {
         if (this.state.dragId) return;
+        if (getHostIntegration()?.canStartSpriteDrag?.(this.props.vm) === false) return;
         const drawableId = this.renderer.pick(x, y);
         if (drawableId === -1) return;
         const targetId = this.props.vm.getTargetIdForDrawableId(drawableId);
