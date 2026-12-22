@@ -90,7 +90,7 @@
     "scratch-audio": "github:TurboWarp/scratch-audio#develop",
     "scratch-blocks": "github:TurboWarp/scratch-blocks#develop-builds",
     "scratch-paint": "github:TurboWarp/scratch-paint#develop",
-    "scratch-render": "git+https://github.com/kubohiroya/scratch-render.git#0363e5d7612e708f6ae1a6a43b8bfc5afc884855",
+    "scratch-render": "git+https://github.com/kubohiroya/scratch-render.git#82996108305fd4447a9cea67791c35ad444adeb1",
     "scratch-vm": "git+https://github.com/kubohiroya/scratch-vm.git#f6af9b4ce4f809793cd44462b29222b9416bc680",
     "style-loader": "^0.23.0",
     "text-encoding": "0.7.0",
