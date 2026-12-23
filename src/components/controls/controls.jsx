@@ -16,11 +16,6 @@ const messages = defineMessages({
         defaultMessage: 'Go',
         description: 'Green flag button title'
     },
-    restartTitle: {
-        id: 'tw.controls.restart',
-        defaultMessage: 'Restart',
-        description: 'Green flag button title while the project is running'
-    },
     stopTitle: {
         id: 'gui.controls.stop',
         defaultMessage: 'Stop',
@@ -49,7 +44,6 @@ const Controls = function (props) {
         >
             <GreenFlag
                 active={active}
-                restartTitle={intl.formatMessage(messages.restartTitle)}
                 title={intl.formatMessage(messages.goTitle)}
                 onClick={onGreenFlagClick}
             />

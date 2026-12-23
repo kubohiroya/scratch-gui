@@ -1,5 +1,4 @@
 import {getHostIntegration} from '../../addons/hooks.js';
-import forkTranslations from './fork-translations.json';
 import twTranslations from './generated-translations.json';
 
 const addAdditionalTranslations = editorMessages => {
@@ -8,7 +7,6 @@ const addAdditionalTranslations = editorMessages => {
         if (toMixIn) {
             Object.assign(editorMessages[locale], toMixIn);
         }
-        Object.assign(editorMessages[locale], forkTranslations[locale.toLowerCase()]);
         Object.assign(editorMessages[locale], getHostIntegration()?.hostTranslationsFor?.(
             locale, getHostIntegration()?.hostIntegration?.()));
     }
