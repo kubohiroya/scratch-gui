@@ -30,8 +30,6 @@ import * as conditionalStyles from './conditional-style';
 import getPrecedence from './addon-precedence';
 import reduxInstance from './redux';
 
-// Resolved once at startup: the ids the host needs settled before anything reads what they patched.
-const awaitedAddonIds = (getHostIntegration()?.hostAwaitedAddonIds?.(getHostIntegration()?.hostIntegration?.()) || []);
 
 const escapeHTML = str => str.replace(/([<>'"&])/g, (_, l) => `&#${l.charCodeAt(0)};`);
 const kebabCaseToCamelCase = str => str.replace(/-([a-z])/g, g => g[1].toUpperCase());
@@ -582,8 +580,6 @@ class Tab extends EventTargetShim {
                     }
                 }
 
-                items = getHostIntegration()?.finalizeHostTransferMenu?.(
-                    items, getHostIntegration()?.hostIntegration?.()) || items;
                 oldShow.call(this, event, items, rtl);
 
                 const blocklyContextMenu = ScratchBlocks.WidgetDiv.DIV.firstChild;
@@ -952,11 +948,7 @@ class AddonRunner {
                     continue;
                 }
                 const fn = this.resources[userscript.url];
-                const pending = fn(this.publicAPI);
-                // An addon the host named patches shared editor internals, so its userscript has to
-                // settle before the next one runs. Other addons may have long-running userscripts
-                // and must remain independent.
-                if (awaitedAddonIds.includes(this.id)) await pending;
+                fn(this.publicAPI);
             }
         }
 
@@ -964,10 +956,11 @@ class AddonRunner {
     }
 }
 AddonRunner.instances = [];
+getHostIntegration()?.watchAddons?.(AddonRunner);
 
 const runAddon = addonId => {
     const runner = new AddonRunner(addonId);
-    return runner.run();
+    runner.run();
 };
 
 SettingsStore.addEventListener('addon-changed', e => {
@@ -989,14 +982,9 @@ SettingsStore.addEventListener('addon-changed', e => {
     }
 });
 
-const initialStartupPatches = [];
 for (const id of Object.keys(addons)) {
-    // A host may run a page with its own set of addons, whatever this browser's settings say.
-    if (!(getHostIntegration()?.isAddonEnabled?.(id) ?? SettingsStore.getAddonEnabled(id))) {
+    if (!SettingsStore.getAddonEnabled(id)) {
         continue;
     }
-    const pending = runAddon(id);
-    if (awaitedAddonIds.includes(id)) initialStartupPatches.push(pending);
+    runAddon(id);
 }
-
-export const startupAwaitedAddonsReady = Promise.all(initialStartupPatches);

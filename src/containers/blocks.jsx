@@ -844,6 +844,6 @@ export default injectIntl(errorBoundaryHOC('Blocks')(
         mapStateToProps,
         mapDispatchToProps
     )(LoadScratchBlocksHOC(getHostIntegration()?.extendBlocks?.(Blocks, {
-        AddonHooks, ModalComponent: Modal, openHostModal, closeHostModal, onError: error => log.error(error)
+        ModalComponent: Modal, openHostModal, closeHostModal, onError: error => log.error(error)
     }) || Blocks))
 ));

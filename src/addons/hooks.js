@@ -4,7 +4,6 @@ const AddonHooks = {
     blockly: null,
     blocklyWorkspace: null,
     blocklyCallbacks: [],
-    startupAwaitedAddonsReady: Promise.resolve(),
     recolorCallbacks: []
 };
 
