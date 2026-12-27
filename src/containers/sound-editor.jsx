@@ -5,6 +5,7 @@ import WavEncoder from 'wav-encoder';
 import VM from 'scratch-vm';
 
 import {connect} from 'react-redux';
+import {getHostIntegration} from '../addons/hooks.js';
 
 import {
     computeChunkedRMS,
@@ -59,6 +60,8 @@ class SoundEditor extends React.Component {
         this.undoStack = [];
 
         this.ref = null;
+        this.edits = getHostIntegration()?.createAssetEditSession?.('sound');
+        this.edits?.select(props.vm, props.soundIndex);
     }
     componentDidMount () {
         this.audioBufferPlayer = new AudioBufferPlayer(this.props.samples, this.props.sampleRate);
@@ -66,6 +69,7 @@ class SoundEditor extends React.Component {
         document.addEventListener('keydown', this.handleKeyPress);
     }
     componentWillReceiveProps (newProps) {
+        this.edits?.select(newProps.vm, newProps.soundIndex);
         if (newProps.soundId !== this.props.soundId) { // A different sound has been selected
             this.redoStack = [];
             this.undoStack = [];
@@ -77,6 +81,7 @@ class SoundEditor extends React.Component {
         }
     }
     componentWillUnmount () {
+        this.edits?.close();
         this.audioBufferPlayer.stop();
 
         document.removeEventListener('keydown', this.handleKeyPress);
@@ -141,13 +146,17 @@ class SoundEditor extends React.Component {
             playhead: null
         });
     }
-    submitNewSamples (samples, sampleRate, skipUndo) {
+    // The host tells whether an edit is still current, and may update the history itself (skipUndo as a function).
+    submitNewSamples (samples, sampleRate, skipUndo, isCurrent = this.edits?.begin()) {
+        if (isCurrent?.() === false) return Promise.resolve(false);
         return downsampleIfNeeded({samples, sampleRate}, this.resampleBufferToRate)
             .then(({samples: newSamples, sampleRate: newSampleRate}) =>
                 WavEncoder.encode({
                     sampleRate: newSampleRate,
                     channelData: [newSamples]
                 }).then(wavBuffer => {
+                    if (isCurrent?.() === false) return false;
+                    if (typeof skipUndo === 'function') skipUndo();
                     if (!skipUndo) {
                         this.redoStack = [];
                         if (this.undoStack.length >= UNDO_STACK_SIZE) {
@@ -255,12 +264,13 @@ class SoundEditor extends React.Component {
             return;
         }
 
+        const isCurrent = this.edits?.begin();
         const effects = new AudioEffects(this.audioBufferPlayer.buffer, name, trimStart, trimEnd);
         effects.process((renderedBuffer, adjustedTrimStart, adjustedTrimEnd) => {
             const samples = renderedBuffer.getChannelData(0);
             const sampleRate = renderedBuffer.sampleRate;
-            this.submitNewSamples(samples, sampleRate).then(success => {
-                if (success) {
+            this.submitNewSamples(samples, sampleRate, false, isCurrent).then(success => {
+                if (success && isCurrent?.() !== false) {
                     if (this.state.trimStart === null) {
                         this.handlePlay();
                     } else {
@@ -293,6 +303,7 @@ class SoundEditor extends React.Component {
         };
     }
     handleUndo () {
+        if (this.edits) return getHostIntegration().moveSoundHistory(this, 'undo');
         this.redoStack.push(this.getUndoItem());
         const {samples, sampleRate, trimStart, trimEnd} = this.undoStack.pop();
         if (samples) {
@@ -304,6 +315,7 @@ class SoundEditor extends React.Component {
         }
     }
     handleRedo () {
+        if (this.edits) return getHostIntegration().moveSoundHistory(this, 'redo');
         const {samples, sampleRate, trimStart, trimEnd} = this.redoStack.pop();
         if (samples) {
             this.undoStack.push(this.getUndoItem());

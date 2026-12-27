@@ -28,11 +28,16 @@ const computeChunkedRMS = function (samples, chunkSize = 1024) {
     return chunkLevels;
 };
 
-const encodeAndAddSoundToVM = function (vm, samples, sampleRate, name, callback) {
+const encodeAndAddSoundToVM = function (vm, samples, sampleRate, name, callback, resolveTargetId) {
     WavEncoder.encode({
         sampleRate: sampleRate,
         channelData: [samples]
     }).then(wavBuffer => {
+        const targetId = resolveTargetId?.(vm);
+        if (resolveTargetId && !targetId) {
+            if (callback) callback();
+            return;
+        }
         const vmSound = {
             format: '',
             dataFormat: 'wav',
@@ -56,8 +61,8 @@ const encodeAndAddSoundToVM = function (vm, samples, sampleRate, name, callback)
         // The VM will update the sound name to a fresh name
         vmSound.name = name;
 
-        vm.addSound(vmSound).then(() => {
-            if (callback) callback();
+        vm.addSound(vmSound, targetId).then(() => {
+            if (callback) callback(targetId);
         });
     });
 };
