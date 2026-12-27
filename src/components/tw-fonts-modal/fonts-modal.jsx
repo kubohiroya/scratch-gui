@@ -17,9 +17,6 @@ const messages = defineMessages({
     }
 });
 
-// A host may offer fonts from the web along with fonts from a file.
-const webFonts = getHostIntegration()?.webFontDialogs;
-
 const FontModal = props => (
     <Modal
         className={styles.modalContent}
@@ -56,11 +53,7 @@ const FontModal = props => (
                         </div>
                     </button>
 
-                    {webFonts ? <webFonts.WebFontButton
-                        className={styles.openButton}
-                        locale={props.intl.locale}
-                        onClick={props.onOpenCustomFonts}
-                    /> : <button
+                    <button
                         className={styles.openButton}
                         onClick={props.onOpenCustomFonts}
                     >
@@ -89,17 +82,11 @@ const FontModal = props => (
                                 />
                             </div>
                         </div>
-                    </button>}
+                    </button>
                 </div>
             ) : props.screen === 'system' ? (
                 <AddSystemFont
                     fontManager={props.fontManager}
-                    onClose={props.onClose}
-                />
-            ) : props.screen === 'custom' && webFonts ? (
-                <webFonts.WebFontForm
-                    manager={props.fontManager}
-                    locale={props.intl.locale}
                     onClose={props.onClose}
                 />
             ) : props.screen === 'custom' ? (
@@ -136,7 +123,6 @@ const FontModal = props => (
                                 <ManageFont
                                     key={index}
                                     system={font.system}
-                                    webFontLabel={font.webFont && webFonts?.webFontLabel(props.intl.locale)}
                                     name={font.name}
                                     family={font.family}
                                     data={font.data}
@@ -174,4 +160,4 @@ FontModal.propTypes = {
     onOpenCustomFonts: PropTypes.func.isRequired
 };
 
-export default injectIntl(FontModal);
+export default injectIntl(getHostIntegration()?.extendFontsModal?.(FontModal) || FontModal);
