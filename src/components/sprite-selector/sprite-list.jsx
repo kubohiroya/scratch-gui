@@ -24,8 +24,14 @@ const useSpriteCodeWindows = getHostIntegration()?.useSpriteCodeWindows || (() =
 
 const SpriteList = function (props) {
     const codeWindows = useSpriteCodeWindows();
+    const {compact, onRenameSprite, renameSpriteLabel, stageTile} = props.hostList;
+    // The same function until something it shows changes, so that the sprites do not all render again.
+    const renderEditorMenu = React.useCallback(({MenuItem}, rename, id) => ({
+        // eslint-disable-next-line react/jsx-no-bind
+        open: codeWindows && <MenuItem onClick={() => codeWindows.open(id)}>{codeWindows.openLabel}</MenuItem>,
+        rename: rename && renameSpriteLabel ? <MenuItem onClick={rename}>{renameSpriteLabel}</MenuItem> : null
+    }), [codeWindows, renameSpriteLabel]);
     const {
-        compact,
         containerRef,
         editingTarget,
         draggingIndex,
@@ -34,15 +40,12 @@ const SpriteList = function (props) {
         onDeleteSprite,
         onDuplicateSprite,
         onExportSprite,
-        onRenameSprite,
         onSelectSprite,
         onAddSortable,
         onRemoveSortable,
         ordering,
         raised,
-        renameSpriteLabel,
         selectedId,
-        stageTile,
         items
     } = props;
 
@@ -50,9 +53,10 @@ const SpriteList = function (props) {
 
     return (
         <Box
-            className={classNames(styles.scrollWrapper, spriteListClasses?.scroll, compact && spriteListClasses?.compact, {
-                [styles.scrollWrapperDragging]: draggingType === DragConstants.BACKPACK_SPRITE
-            })}
+            className={classNames(styles.scrollWrapper, spriteListClasses?.scroll,
+                compact && spriteListClasses?.compact, {
+                    [styles.scrollWrapperDragging]: draggingType === DragConstants.BACKPACK_SPRITE
+                })}
             componentRef={containerRef}
         >
             <SpriteGrid
@@ -106,9 +110,7 @@ const SpriteList = function (props) {
                                 name={sprite.name}
                                 selected={sprite.id === (codeWindows ? codeWindows.selectedId : selectedId)}
                                 onClick={codeWindows?.select || onSelectSprite}
-                                openEditorLabel={codeWindows?.openLabel}
-                                renameLabel={renameSpriteLabel}
-                                onOpenEditor={codeWindows?.open}
+                                renderEditorMenu={codeWindows || renameSpriteLabel ? renderEditorMenu : null}
                                 onDeleteButtonClick={onDeleteSprite}
                                 onDuplicateButtonClick={onDuplicateSprite}
                                 onExportButtonClick={onExportSprite}
@@ -123,12 +125,16 @@ const SpriteList = function (props) {
 };
 
 SpriteList.propTypes = {
-    compact: PropTypes.bool,
-    stageTile: PropTypes.node,
     containerRef: PropTypes.func,
     draggingIndex: PropTypes.number,
     draggingType: PropTypes.oneOf(Object.keys(DragConstants)),
     editingTarget: PropTypes.string,
+    hostList: PropTypes.shape({
+        compact: PropTypes.bool,
+        onRenameSprite: PropTypes.func,
+        renameSpriteLabel: PropTypes.string,
+        stageTile: PropTypes.node
+    }).isRequired,
     hoveredTarget: PropTypes.shape({
         hoveredSprite: PropTypes.string,
         receivedBlocks: PropTypes.bool,
@@ -149,12 +155,10 @@ SpriteList.propTypes = {
     onDeleteSprite: PropTypes.func,
     onDuplicateSprite: PropTypes.func,
     onExportSprite: PropTypes.func,
-    onRenameSprite: PropTypes.func,
     onRemoveSortable: PropTypes.func,
     onSelectSprite: PropTypes.func,
     ordering: PropTypes.arrayOf(PropTypes.number),
     raised: PropTypes.bool,
-    renameSpriteLabel: PropTypes.string,
     selectedId: PropTypes.string
 };
 

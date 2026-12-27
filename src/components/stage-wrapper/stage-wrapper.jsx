@@ -3,6 +3,7 @@ import React from 'react';
 import classNames from 'classnames';
 import VM from 'scratch-vm';
 
+import {getHostIntegration} from '../../addons/hooks.js';
 import Box from '../box/box.jsx';
 import {STAGE_DISPLAY_SIZES} from '../../lib/layout-constants.js';
 import StageHeader from '../../containers/stage-header.jsx';
@@ -11,21 +12,18 @@ import Loader from '../loader/loader.jsx';
 
 import styles from './stage-wrapper.css';
 
+const StagePanel = getHostIntegration()?.StagePanel;
+
 const StageWrapperComponent = function (props) {
     const {
-        className,
+        hostLayout,
         isEmbedded,
         isFullScreen,
         isRtl,
         isRendererSupported,
         loading,
-        stageAspect,
-        stageDefaultWidth,
-        stageDisplayWidth,
-        stagePanel: StagePanel,
+        stageBounds,
         stageSize,
-        stageTools,
-        onStagePreset,
         vm
     } = props;
 
@@ -40,11 +38,10 @@ const StageWrapperComponent = function (props) {
     ) : null);
     const renderHeader = width => (
         <StageHeader
+            hostLayout={hostLayout}
             stageDisplayWidth={width}
             stageSize={stageSize}
-            stageTools={stageTools}
             vm={vm}
-            onStagePreset={onStagePreset}
         />
     );
 
@@ -52,7 +49,7 @@ const StageWrapperComponent = function (props) {
         <Box
             className={classNames(
                 styles.stageWrapper,
-                className,
+                hostLayout.stageClassName,
                 {
                     [styles.embedded]: isEmbedded,
                     [styles.fullScreen]: isFullScreen,
@@ -62,21 +59,20 @@ const StageWrapperComponent = function (props) {
             )}
             dir={isRtl ? 'rtl' : 'ltr'}
         >
-            {StagePanel && isRendererSupported ? (
+            {StagePanel && stageBounds && isRendererSupported ? (
                 <StagePanel
-                    aspect={stageAspect}
-                    defaultWidth={stageDefaultWidth}
+                    {...stageBounds}
                     isFullScreen={isFullScreen}
                     /* eslint-disable react/jsx-no-bind */
                     render={renderStage}
                     renderHeader={renderHeader}
                     /* eslint-enable react/jsx-no-bind */
-                    width={stageDisplayWidth}
+                    width={hostLayout.stageDisplayWidth}
                 />
             ) : (
                 <>
-                    <Box className={styles.stageMenuWrapper}>{renderHeader(stageDisplayWidth)}</Box>
-                    <Box className={styles.stageCanvasWrapper}>{renderStage(stageDisplayWidth)}</Box>
+                    <Box className={styles.stageMenuWrapper}>{renderHeader(hostLayout.stageDisplayWidth)}</Box>
+                    <Box className={styles.stageCanvasWrapper}>{renderStage(hostLayout.stageDisplayWidth)}</Box>
                 </>
             )}
             {loading ? (
@@ -87,20 +83,19 @@ const StageWrapperComponent = function (props) {
 };
 
 StageWrapperComponent.propTypes = {
-    className: PropTypes.string,
+    hostLayout: PropTypes.shape({stageClassName: PropTypes.string, stageDisplayWidth: PropTypes.number}),
     isEmbedded: PropTypes.bool,
     isFullScreen: PropTypes.bool,
     isRendererSupported: PropTypes.bool.isRequired,
     isRtl: PropTypes.bool.isRequired,
     loading: PropTypes.bool,
-    stageAspect: PropTypes.number,
-    stageDefaultWidth: PropTypes.number,
-    stageDisplayWidth: PropTypes.number,
-    stagePanel: PropTypes.elementType,
-    stageTools: PropTypes.node,
-    onStagePreset: PropTypes.func,
+    stageBounds: PropTypes.shape({}),
     stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired,
     vm: PropTypes.instanceOf(VM).isRequired
+};
+
+StageWrapperComponent.defaultProps = {
+    hostLayout: {}
 };
 
 export default StageWrapperComponent;

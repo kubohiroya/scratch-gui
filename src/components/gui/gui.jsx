@@ -59,8 +59,8 @@ import soundsIcon from '!../../lib/tw-recolor/build!./icon--sounds.svg';
 const TWPlusWorkspaceAttachment = getHostIntegration()?.createWorkspaceAttachment?.({LazyScratchBlocks, log}) ||
     (() => null);
 
-const EditorLayout = getHostIntegration()?.EditorLayout || (({render}) => render({}));
-const StagePanel = getHostIntegration()?.StagePanel;
+const noLayout = {};
+const EditorLayout = getHostIntegration()?.EditorLayout || (({render}) => render(noLayout));
 const extensionInFileMenu = getHostIntegration()?.extensionInFileMenu === true;
 
 const renderInline = content => content;
@@ -476,17 +476,12 @@ const GUIComponent = props => {
                         {layout.columnSplitter}
                         <Box className={classNames(styles.stageAndTargetWrapper, styles[stageSize])} style={layout.stageColumnStyle}>
                             <StageWrapper
-                                className={layout.stageClassName}
+                                hostLayout={layout}
                                 isFullScreen={isFullScreen}
                                 isRendererSupported={isRendererSupported()}
                                 isRtl={isRtl}
-                                stageAspect={customStageSize.width / customStageSize.height}
-                                stageDefaultWidth={stageDimensions.width}
-                                stageDisplayWidth={layout.stageDisplayWidth}
-                                stagePanel={StagePanel}
+                                stageBounds={{aspect: customStageSize.width / customStageSize.height, defaultWidth: stageDimensions.width}}
                                 stageSize={stageSize}
-                                stageTools={layout.stageTools}
-                                onStagePreset={layout.handleStagePreset}
                                 vm={vm}
                             />
                             {layout.rowSplitter}

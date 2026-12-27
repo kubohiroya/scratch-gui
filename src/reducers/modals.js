@@ -20,7 +20,6 @@ const MODAL_RESTORE_POINTS = 'restorePointModal';
 const MODAL_FONTS = 'fontsModal';
 const MODAL_UNKNOWN_PLATFORM = 'unknownPlatformModal';
 const MODAL_INVALID_PROJECT = 'invalidProjectModal';
-const hostModals = getHostIntegration()?.hostModalNames?.(getHostIntegration()?.hostIntegration?.()) || [];
 
 const initialState = {
     [MODAL_BACKDROP_LIBRARY]: false,
@@ -172,18 +171,10 @@ const closeUnknownPlatformModal = function () {
 const closeInvalidProjectModal = function () {
     return closeModal(MODAL_INVALID_PROJECT);
 };
-// A host may only open a modal it declared, so a typo fails here instead of dispatching an
-// action no reducer knows.
-const assertHostModal = name => {
-    if (!hostModals.includes(name)) throw new Error(`The host declared no modal named ${name}`);
-    return name;
-};
-const openHostModal = name => openModal(assertHostModal(name));
-const closeHostModal = name => closeModal(assertHostModal(name));
 
 export {
-    openHostModal,
-    closeHostModal,
+    openModal as openHostModal,
+    closeModal as closeHostModal,
     reducer as default,
     initialState as modalsInitialState,
     openBackdropLibrary,
