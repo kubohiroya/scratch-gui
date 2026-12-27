@@ -16,6 +16,7 @@ import {setHoveredSprite} from '../reducers/hovered-target';
 import DragConstants from '../lib/drag-constants';
 import DropAreaHOC from '../lib/drop-area-hoc.jsx';
 import ThrottledPropertyHOC from '../lib/throttled-property-hoc.jsx';
+import storage from '../lib/storage';
 import {emptyCostume} from '../lib/empty-assets';
 import sharedMessages from '../lib/shared-messages';
 import {fetchCode} from '../lib/backpack-api';
@@ -35,9 +36,7 @@ const dragTypes = [
     DragConstants.BACKPACK_CODE
 ];
 
-const DroppableThrottledStage = DropAreaHOC(dragTypes)(
-    ThrottledPropertyHOC('url', 500)(StageSelectorComponent)
-);
+const DroppableStage = DropAreaHOC(dragTypes)(StageSelectorComponent);
 
 class StageSelector extends React.Component {
     constructor (props) {
@@ -174,7 +173,7 @@ class StageSelector extends React.Component {
             'isRtl', 'workspaceMetrics'
         ]);
         return (
-            <DroppableThrottledStage
+            <DroppableStage
                 stageMenu={getHostIntegration()?.hostStageTransferMenu?.({
                     vm: this.props.vm,
                     locale: this.props.intl.locale,
@@ -184,6 +183,7 @@ class StageSelector extends React.Component {
                 }, getHostIntegration()?.hostIntegration?.())}
                 componentRef={this.setRef}
                 fileInputRef={this.setFileInput}
+                url={this.props.asset && this.props.asset.encodeDataURI()}
                 onBackdropFileUpload={this.handleBackdropUpload}
                 onBackdropFileUploadClick={this.handleFileUploadClick}
                 onClick={this.handleClick}
@@ -199,6 +199,7 @@ class StageSelector extends React.Component {
 }
 StageSelector.propTypes = {
     ...StageSelectorComponent.propTypes,
+    asset: PropTypes.instanceOf(storage.Asset),
     id: PropTypes.string,
     intl: intlShape.isRequired,
     isRtl: PropTypes.bool,
@@ -210,9 +211,8 @@ StageSelector.propTypes = {
     })
 };
 
-const mapStateToProps = (state, {asset, id}) => ({
+const mapStateToProps = (state, {id}) => ({
     isRtl: state.locales.isRtl,
-    url: asset && asset.encodeDataURI(),
     vm: state.scratchGui.vm,
     receivedBlocks: state.scratchGui.hoveredTarget.receivedBlocks &&
             state.scratchGui.hoveredTarget.sprite === id,
@@ -238,4 +238,6 @@ const mapDispatchToProps = dispatch => ({
 export default injectIntl(connect(
     mapStateToProps,
     mapDispatchToProps
-)(StageSelector));
+)(
+    ThrottledPropertyHOC('asset', 500)(StageSelector)
+));
