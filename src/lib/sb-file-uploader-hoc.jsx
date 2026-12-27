@@ -81,7 +81,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                     try {
                         const [handle] = await this.props.showOpenFilePicker({
                             multiple: false,
-                            types: getHostIntegration()?.projectFileTypes ?? [
+                            types: [
                                 {
                                     description: 'Scratch Project',
                                     accept: {
@@ -137,14 +137,6 @@ const SBFileUploaderHOC = function (WrappedComponent) {
             const thisFileInput = e.target;
             if (thisFileInput.files) { // Don't attempt to load if no file was selected
                 this.fileToUpload = thisFileInput.files[0];
-                if (this.fileToUpload && getHostIntegration()?.openProjectInNewTab?.(this.props.vm, {
-                    kind: 'file', file: this.fileToUpload, handle: thisFileInput.handle
-                }) === true) {
-                    this.expectingFileUploadFinish = false;
-                    this.removeFileObjects();
-                    this.props.closeFileMenu();
-                    return;
-                }
 
                 // If user owns the project, or user has changed the project,
                 // we must confirm with the user that they really intend to
@@ -159,9 +151,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                 if (uploadAllowed) {
                     // Don't update file handle until after confirming replace.
                     const handle = thisFileInput.handle;
-                    // A host keeps the previous file handle until the new project has loaded.
-                    this.pendingFileHandle = handle || null;
-                    if (handle && !getHostIntegration()) {
+                    if (handle) {
                         if (this.fileToUpload.name.endsWith('.sb3')) {
                             this.props.onSetFileHandle(handle);
                         } else {
@@ -209,34 +199,24 @@ const SBFileUploaderHOC = function (WrappedComponent) {
             if (this.fileReader) {
                 this.props.onLoadingStarted();
                 const filename = this.fileToUpload && this.fileToUpload.name;
-                const handle = this.pendingFileHandle;
                 let loadingSuccess = false;
-                let recovered = false;
                 // tw: stop when loading new project
                 this.props.vm.quit();
                 this.props.vm.loadProject(this.fileReader.result)
                     .then(() => {
-                        if (getHostIntegration()) {
-                            this.props.onSetFileHandle(/\.sb3$/i.test(filename || '') ? handle : null);
-                        }
                         if (filename) {
                             const uploadedProjectTitle = this.getProjectTitleFromFilename(filename);
-                            this.props.onSetProjectTitle(getHostIntegration()?.loadedProjectTitle?.(
-                                this.props.vm) ?? uploadedProjectTitle);
+                            this.props.onSetProjectTitle(uploadedProjectTitle);
                         }
-                        getHostIntegration()?.projectFileOpened?.(this.props.vm, this.fileToUpload);
                         this.props.vm.renderer.draw();
                         loadingSuccess = true;
                     })
                     .catch(error => {
-                        recovered = this.props.onRecoverProjectLoad(error);
-                        if (!recovered) {
-                            log.error(error);
-                            this.props.onLoadingFailed(error);
-                        }
+                        log.error(error);
+                        this.props.onLoadingFailed(error);
                     })
                     .then(() => {
-                        if (!recovered) this.props.onLoadingFinished(this.props.loadingState, loadingSuccess);
+                        this.props.onLoadingFinished(this.props.loadingState, loadingSuccess);
                         // go back to step 7: whether project loading succeeded
                         // or failed, reset file objects
                         this.removeFileObjects();
@@ -253,7 +233,6 @@ const SBFileUploaderHOC = function (WrappedComponent) {
             this.inputElement = null;
             this.fileReader = null;
             this.fileToUpload = null;
-            this.pendingFileHandle = null;
         }
         render () {
             const {
@@ -266,7 +245,6 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                 onLoadingFailed,
                 onLoadingFinished,
                 onLoadingStarted,
-                onRecoverProjectLoad,
                 onSetFileHandle,
                 onSetProjectTitle,
                 projectChanged,
@@ -298,7 +276,6 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         onLoadingFailed: PropTypes.func,
         onLoadingFinished: PropTypes.func,
         onLoadingStarted: PropTypes.func,
-        onRecoverProjectLoad: PropTypes.func,
         onSetProjectTitle: PropTypes.func,
         projectChanged: PropTypes.bool,
         requestProjectUpload: PropTypes.func,
@@ -331,10 +308,10 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         };
     };
     const mapDispatchToProps = (dispatch, ownProps) => ({
-        onRecoverProjectLoad: error => recoverProjectLoad(dispatch, error),
         cancelFileUpload: loadingState => dispatch(onLoadedProject(loadingState, false, false)),
         closeFileMenu: () => dispatch(closeFileMenu()),
         onLoadingFailed: error => {
+            if (recoverProjectLoad(dispatch, error)) return true;
             dispatch(setProjectError(error));
             dispatch(openInvalidProjectModal());
         },
@@ -362,7 +339,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         mapStateToProps,
         mapDispatchToProps,
         mergeProps
-    )(SBFileUploaderComponent));
+    )(getHostIntegration()?.extendFileUploader?.(SBFileUploaderComponent) || SBFileUploaderComponent));
 };
 
 export {

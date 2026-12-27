@@ -27,10 +27,9 @@ const StageWrapperComponent = function (props) {
         vm
     } = props;
 
-    const renderStage = (width, floating, inputDocument) => (isRendererSupported ? (
+    const renderStage = (width, refreshBounds, inputDocument) => (isRendererSupported ? (
         <Stage
-            refreshInputBounds={floating}
-            stageInputDocument={inputDocument}
+            stageInput={StagePanel && {refreshBounds, document: inputDocument}}
             stageDisplayWidth={width}
             stageSize={stageSize}
             vm={vm}
