@@ -12,6 +12,7 @@ import TagButton from '../../containers/tag-button.jsx';
 import Spinner from '../spinner/spinner.jsx';
 import Separator from '../tw-extension-separator/separator.jsx';
 import RemovedTrademarks from '../tw-removed-trademarks/removed-trademarks.jsx';
+import {getHostIntegration} from '../../addons/hooks.js';
 import {APP_NAME} from '../../lib/brand.js';
 
 import styles from './library.css';
@@ -112,10 +113,9 @@ class LibraryComponent extends React.Component {
         }));
     }
     handleClose () {
-        if (!this.props.busy) this.props.onRequestClose();
+        this.props.onRequestClose();
     }
     handleTagClick (tag) {
-        if (this.props.busy) return;
         if (this.state.playingItem === null) {
             this.setState({
                 filterQuery: '',
@@ -155,24 +155,22 @@ class LibraryComponent extends React.Component {
         }
     }
     handleFilterChange (event) {
-        if (this.props.busy) return;
-        const selectedTag = this.state.selectedTag === this.props.customTag ? this.props.customTag : ALL_TAG.tag;
         if (this.state.playingItem === null) {
             this.setState({
                 filterQuery: event.target.value,
-                selectedTag
+                selectedTag: ALL_TAG.tag
             });
         } else {
             this.props.onItemMouseLeave(this.getFilteredData()[[this.state.playingItem]]);
             this.setState({
                 filterQuery: event.target.value,
                 playingItem: null,
-                selectedTag
+                selectedTag: ALL_TAG.tag
             });
         }
     }
     handleFilterClear () {
-        if (!this.props.busy) this.setState({filterQuery: ''});
+        this.setState({filterQuery: ''});
     }
     getFilteredData () {
         // When no filtering, favorites get their own section
@@ -250,17 +248,15 @@ class LibraryComponent extends React.Component {
         return filteredItems;
     }
     scrollToTop () {
-        if (this.filteredDataRef) this.filteredDataRef.scrollTop = 0;
+        this.filteredDataRef.scrollTop = 0;
     }
     setFilteredDataRef (ref) {
         this.filteredDataRef = ref;
     }
     render () {
-        const customContent = this.props.renderCustomContent && this.state.selectedTag === this.props.customTag;
         const filteredData = this.state.canDisplay && this.props.data && this.getFilteredData();
         return (
             <Modal
-                className={this.props.customTag ? this.props.customClasses?.library : null}
                 fullScreen
                 contentLabel={this.props.title}
                 id={this.props.id}
@@ -285,14 +281,9 @@ class LibraryComponent extends React.Component {
                             <Divider className={classNames(styles.filterBarItem, styles.divider)} />
                         )}
                         {this.props.tags &&
-                            <div
-                                className={classNames(styles.tagWrapper,
-                                    this.props.customTag && this.props.customClasses?.tags)}
-                            >
+                            <div className={styles.tagWrapper}>
                                 {tagListPrefix.concat(this.props.tags).map((tagProps, id) => (
                                     <TagButton
-                                        disabled={this.props.busy}
-                                        aria-pressed={this.state.selectedTag === tagProps.tag.toLowerCase()}
                                         active={this.state.selectedTag === tagProps.tag.toLowerCase()}
                                         className={classNames(
                                             styles.filterBarItem,
@@ -311,11 +302,10 @@ class LibraryComponent extends React.Component {
                 <div
                     className={classNames(styles.libraryScrollGrid, {
                         [styles.withFilterBar]: this.props.filterable || this.props.tags
-                    }, customContent && this.props.customClasses?.content)}
+                    })}
                     ref={this.setFilteredDataRef}
                 >
-                    {customContent && this.props.renderCustomContent(this.state.filterQuery)}
-                    {!customContent && filteredData && this.getFilteredData().map((dataItem, index) => (
+                    {filteredData && this.getFilteredData().map((dataItem, index) => (
                         dataItem === '---' ? (
                             <Separator key={index} />
                         ) : (
@@ -354,7 +344,7 @@ class LibraryComponent extends React.Component {
                             />
                         )
                     ))}
-                    {!customContent && filteredData && this.props.removedTrademarks && (
+                    {filteredData && this.props.removedTrademarks && (
                         <React.Fragment>
                             {filteredData.length > 0 && (
                                 <Separator />
@@ -362,7 +352,7 @@ class LibraryComponent extends React.Component {
                             <RemovedTrademarks />
                         </React.Fragment>
                     )}
-                    {!customContent && !filteredData && (
+                    {!filteredData && (
                         <div className={styles.spinnerWrapper}>
                             <Spinner
                                 large
@@ -377,9 +367,6 @@ class LibraryComponent extends React.Component {
 }
 
 LibraryComponent.propTypes = {
-    busy: PropTypes.bool,
-    customClasses: PropTypes.objectOf(PropTypes.string),
-    customTag: PropTypes.string,
     data: PropTypes.oneOfType([
         PropTypes.arrayOf(PropTypes.oneOfType([
             /* eslint-disable react/no-unused-prop-types, lines-around-comment */
@@ -406,7 +393,6 @@ LibraryComponent.propTypes = {
     onItemMouseLeave: PropTypes.func,
     onItemSelected: PropTypes.func,
     onRequestClose: PropTypes.func,
-    renderCustomContent: PropTypes.func,
     setStopHandler: PropTypes.func,
     showPlayButton: PropTypes.bool,
     tags: PropTypes.arrayOf(PropTypes.shape(TagButton.propTypes)),
@@ -420,5 +406,4 @@ LibraryComponent.defaultProps = {
     showPlayButton: false
 };
 
-export default injectIntl(LibraryComponent);
-export {LibraryComponent};
+export default injectIntl(getHostIntegration()?.extendLibrary?.(LibraryComponent) || LibraryComponent);
