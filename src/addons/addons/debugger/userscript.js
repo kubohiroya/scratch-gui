@@ -1,4 +1,5 @@
-import { isPaused, setPaused, onPauseChanged, setup } from "./module.js";
+import { getHostIntegration } from "../../hooks.js";
+import { isPaused, setPaused, onPauseChanged, setup, getRunningThread } from "./module.js";
 import createLogsTab from "./logs.js";
 import createThreadsTab from "./threads.js";
 import createPerformanceTab from "./performance.js";
@@ -209,7 +210,13 @@ export default async function ({ addon, console, msg }) {
   interfaceFooter.appendChild(footerButtonContainer);
   // TW: append compilerWarning after interfaceHeader
   interfaceContainer.append(interfaceHeader, compilerWarning, tabContentContainer, interfaceFooter);
-  document.body.append(interfaceContainer);
+  const hostInterface = {
+    element: interfaceContainer,
+    setVisible: setInterfaceVisible,
+    getLocale: () => addon.tab.redux.state?.locales?.locale,
+    observe: { paused: isPaused, thread: getRunningThread, logs: (limit) => logsTab?.readLogs(limit) },
+  };
+  if (!getHostIntegration()?.setDebuggerInterface?.(vm, hostInterface)) document.body.append(interfaceContainer);
   moveInterface(0, 0); // necessary to initialize position if running scratch-gui locally
 
   const createIconButton = ({ text, icon, description }) => {
@@ -756,8 +763,11 @@ export default async function ({ addon, console, msg }) {
       }
     );
     if (addon.tab.editorMode === "editor") {
-      addon.tab.appendToSharedSpace({ space: "stageHeader", element: debuggerButtonOuter, order: 0 });
+      if (!getHostIntegration()?.setDebuggerMenuButton?.(vm, debuggerButtonOuter)) {
+        addon.tab.appendToSharedSpace({ space: "stageHeader", element: debuggerButtonOuter, order: 0 });
+      }
     } else {
+      getHostIntegration()?.setDebuggerMenuButton?.(vm, null);
       debuggerButtonOuter.remove();
       setInterfaceVisible(false);
     }

@@ -996,7 +996,8 @@ SettingsStore.addEventListener('addon-changed', e => {
 
 const initialStartupPatches = [];
 for (const id of Object.keys(addons)) {
-    if (!SettingsStore.getAddonEnabled(id)) {
+    // A host may run a page with its own set of addons, whatever this browser's settings say.
+    if (!(getHostIntegration()?.isAddonEnabled?.(id) ?? SettingsStore.getAddonEnabled(id))) {
         continue;
     }
     const pending = runAddon(id);

@@ -187,5 +187,6 @@ export default async function createLogsTab({ debug, addon, console, msg }) {
     hide,
     addLog,
     clearLogs,
+    readLogs: (limit) => logView.rows.slice(-limit),
   };
 }
