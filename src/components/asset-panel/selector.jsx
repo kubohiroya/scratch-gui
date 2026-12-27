@@ -94,9 +94,7 @@ export const Selector = props => {
                     </SortableAsset>
                 ))}
             </Box>
-            {ListActions ? <ListActions buttons={buttons}>
-                {newButtonSection}
-            </ListActions> : newButtonSection}
+            {ListActions ? <ListActions buttons={buttons}>{newButtonSection}</ListActions> : newButtonSection}
         </Box>
     );
 };

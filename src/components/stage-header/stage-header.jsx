@@ -24,6 +24,9 @@ import styles from './stage-header.css';
 
 import FullscreenAPI from '../../lib/tw-fullscreen-api';
 
+const StageDisplayMenu = getHostIntegration()?.StageDisplayMenu;
+const SizeButtons = StageDisplayMenu ? () => null : ToggleButtons;
+
 const messages = defineMessages({
     largeStageSizeMessage: {
         defaultMessage: 'Switch to large stage',
@@ -163,51 +166,51 @@ const StageHeaderComponent = function (props) {
             </Box>
         );
     } else {
-        const selectPreset = action => {
-            if (!onStagePreset) return action;
-            return () => {
-                onStagePreset();
-                action();
-            };
-        };
-        const stageSizeButtons = [
-            {
-                handleClick: selectPreset(onSetStageSmall),
-                icon: smallStageIcon,
-                iconClassName: styles.stageButtonIcon,
-                isSelected: stageSizeMode === STAGE_SIZE_MODES.small,
-                title: props.intl.formatMessage(messages.smallStageSizeMessage)
-            },
-            ...(showFixedLargeSize ? [
-                {
-                    handleClick: selectPreset(onSetStageLarge),
-                    icon: largeStageIcon,
-                    iconClassName: styles.stageButtonIcon,
-                    isSelected: stageSizeMode === STAGE_SIZE_MODES.large,
-                    title: props.intl.formatMessage(messages.largeStageSizeMessage)
-                }
-            ] : []),
-            {
-                handleClick: selectPreset(onSetStageFull),
-                icon: showFixedLargeSize ? fullStageIcon : largeStageIcon,
-                iconClassName: styles.stageButtonIcon,
-                isSelected: stageSizeMode === STAGE_SIZE_MODES.full,
-                title: props.intl.formatMessage(messages.fullStageSizeMessage)
-            }
-        ];
-        const StageDisplayMenu = !isPlayerOnly && getHostIntegration()?.StageDisplayMenu;
-        const stageControls = isPlayerOnly ? null : (
-            <div className={styles.stageSizeToggleGroup}>
-                {stageTools}
-                {!StageDisplayMenu && <ToggleButtons buttons={stageSizeButtons} />}
-            </div>
-        );
+        const selectPreset = action => (onStagePreset ? () => {
+            onStagePreset();
+            action();
+        } : action);
+        let stageSizeButtons;
+        const stageControls =
+            isPlayerOnly ? (
+                []
+            ) : (
+                <div className={styles.stageSizeToggleGroup}>
+                    {stageTools}
+                    <SizeButtons
+                        buttons={stageSizeButtons = [
+                            {
+                                handleClick: selectPreset(onSetStageSmall),
+                                icon: smallStageIcon,
+                                iconClassName: styles.stageButtonIcon,
+                                isSelected: stageSizeMode === STAGE_SIZE_MODES.small,
+                                title: props.intl.formatMessage(messages.smallStageSizeMessage)
+                            },
+                            ...(showFixedLargeSize ? [
+                                {
+                                    handleClick: selectPreset(onSetStageLarge),
+                                    icon: largeStageIcon,
+                                    iconClassName: styles.stageButtonIcon,
+                                    isSelected: stageSizeMode === STAGE_SIZE_MODES.large,
+                                    title: props.intl.formatMessage(messages.largeStageSizeMessage)
+                                }
+                            ] : []),
+                            {
+                                handleClick: selectPreset(onSetStageFull),
+                                icon: showFixedLargeSize ? fullStageIcon : largeStageIcon,
+                                iconClassName: styles.stageButtonIcon,
+                                isSelected: stageSizeMode === STAGE_SIZE_MODES.full,
+                                title: props.intl.formatMessage(messages.fullStageSizeMessage)
+                            }
+                        ]}
+                    />
+                </div>
+            );
         header = (
             <Box
                 className={styles.stageHeaderWrapper}
                 // + 2 px because the stage will have 2 pixels of border around it
-                style={typeof stageDisplayWidth === 'number' ?
-                    {width: '100%'} :
+                style={typeof stageDisplayWidth === 'number' ? {width: '100%'} :
                     {minWidth: `${Math.max(stageDimensions.width, getMinWidth(stageSize)) + 2}px`}}
             >
                 <Box className={styles.stageMenuWrapper}>
@@ -220,31 +223,27 @@ const StageHeaderComponent = function (props) {
                         key="editor" // addons require the HTML element to be not be re-used by in-editor buttons
                     >
                         {stageControls}
-                        {StageDisplayMenu ? (
-                            <StageDisplayMenu
-                                fullscreen={{
-                                    handleClick: onSetStageFullScreen,
-                                    title: props.intl.formatMessage(messages.fullScreenMessage)
-                                }}
-                                locale={props.intl.locale}
-                                presets={stageSizeButtons}
-                            />
-                        ) : (
-                            <div>
-                                <Button
-                                    className={styles.stageButton}
-                                    onClick={onSetStageFullScreen}
-                                >
-                                    <img
-                                        alt={props.intl.formatMessage(messages.fullStageSizeMessage)}
-                                        className={styles.stageButtonIcon}
-                                        draggable={false}
-                                        src={fullScreenIcon}
-                                        title={props.intl.formatMessage(messages.fullscreenControl)}
-                                    />
-                                </Button>
-                            </div>
-                        )}
+                        {StageDisplayMenu && !isPlayerOnly ? <StageDisplayMenu
+                            fullscreen={{
+                                handleClick: onSetStageFullScreen,
+                                title: props.intl.formatMessage(messages.fullScreenMessage)
+                            }}
+                            locale={props.intl.locale}
+                            presets={stageSizeButtons}
+                        /> : <div>
+                            <Button
+                                className={styles.stageButton}
+                                onClick={onSetStageFullScreen}
+                            >
+                                <img
+                                    alt={props.intl.formatMessage(messages.fullStageSizeMessage)}
+                                    className={styles.stageButtonIcon}
+                                    draggable={false}
+                                    src={fullScreenIcon}
+                                    title={props.intl.formatMessage(messages.fullscreenControl)}
+                                />
+                            </Button>
+                        </div>}
                     </div>
                 </Box>
             </Box>

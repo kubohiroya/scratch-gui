@@ -4,6 +4,7 @@ import {connect} from 'react-redux';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import bindAll from 'lodash.bindall';
+import {getHostIntegration} from '../../addons/hooks.js';
 import styles from './loader.css';
 import {getIsLoadingWithId} from '../../reducers/project-state';
 import topBlock from './top-block.svg';
@@ -106,6 +107,7 @@ class LoaderComponent extends React.Component {
         this.messageEl = message;
     }
     render () {
+        const ProjectLoadProgress = getHostIntegration()?.ProjectLoadProgress;
         return (
             <div
                 className={classNames(styles.background, {
@@ -135,10 +137,17 @@ class LoaderComponent extends React.Component {
                         {mainMessages[this.props.messageId]}
                     </div>
 
-                    <div
+                    {ProjectLoadProgress ? <div className={styles.message}>
+                        <ProjectLoadProgress
+                            vm={this.props.vm}
+                            locale={this.props.intl.locale}
+                        >
+                            <span ref={this.messageRef} />
+                        </ProjectLoadProgress>
+                    </div> : <div
                         className={styles.message}
                         ref={this.messageRef}
-                    />
+                    />}
 
                     <div className={styles.barOuter}>
                         <div

@@ -58,7 +58,7 @@ class ManageFont extends React.Component {
                     </div>
 
                     <div className={styles.manageFontDetails}>
-                        {this.props.system ? (
+                        {this.props.webFontLabel || (this.props.system ? (
                             <FormattedMessage
                                 defaultMessage="System font"
                                 description="Part of font management modal"
@@ -66,7 +66,7 @@ class ManageFont extends React.Component {
                             />
                         ) : (
                             formatBytes(this.props.data.byteLength)
-                        )}
+                        ))}
                     </div>
                 </div>
 
@@ -108,6 +108,7 @@ ManageFont.propTypes = {
     data: PropTypes.instanceOf(Uint8Array),
     format: PropTypes.string,
     index: PropTypes.number.isRequired,
+    webFontLabel: PropTypes.string,
     fontManager: PropTypes.shape({
         deleteFont: PropTypes.func.isRequired
     }).isRequired

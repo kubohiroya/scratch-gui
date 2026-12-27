@@ -1,3 +1,5 @@
+/* The host's wrappers keep upstream's indentation inside them, so that merging upstream stays simple. */
+/* eslint-disable indent, react/jsx-indent, react/jsx-indent-props, react/jsx-closing-tag-location, react/jsx-closing-bracket-location, react/jsx-first-prop-new-line, react/jsx-max-props-per-line, react/jsx-wrap-multilines, max-len */
 import PropTypes from 'prop-types';
 import React from 'react';
 
@@ -63,54 +65,56 @@ const TargetPane = ({
             selected={stage.id === editingTarget}
             onSelect={onSelectSprite}
         />;
-        const library = spriteLibraryVisible && <SpriteLibrary
-            vm={vm}
-            onActivateBlocksTab={onActivateBlocksTab}
-            onRequestClose={onRequestCloseSpriteLibrary}
-        />;
         return (
-            <div
-                className={styles.targetPane}
-                {...componentProps}
-            >
+    <div
+        className={styles.targetPane}
+        {...componentProps}
+    >
 
-                <SpriteSelectorComponent
-                    compact={compact}
-                    editingTarget={editingTarget}
-                    hideSpriteInfo={hideSpriteInfo}
-                    hoveredTarget={hoveredTarget}
-                    raised={raiseSprites}
-                    renameSpriteLabel={renameSpriteLabel}
-                    selectedId={editingTarget}
-                    spriteFileInput={fileInputRef}
-                    sprites={sprites}
-                    stageSize={stageSize}
-                    stageTile={compact ? stageSelector : null}
-                    onChangeSpriteDirection={onChangeSpriteDirection}
-                    onChangeSpriteName={onChangeSpriteName}
-                    onChangeSpriteRotationStyle={onChangeSpriteRotationStyle}
-                    onChangeSpriteSize={onChangeSpriteSize}
-                    onChangeSpriteVisibility={onChangeSpriteVisibility}
-                    onChangeSpriteX={onChangeSpriteX}
-                    onChangeSpriteY={onChangeSpriteY}
-                    onDeleteSprite={onDeleteSprite}
-                    onDrop={onDrop}
-                    onDuplicateSprite={onDuplicateSprite}
-                    onExportSprite={onExportSprite}
-                    onFileUploadClick={onFileUploadClick}
-                    onNewSpriteClick={onNewSpriteClick}
-                    onPaintSpriteClick={onPaintSpriteClick}
-                    onRenameSprite={onRenameSprite}
-                    onSelectSprite={onSelectSprite}
-                    onSpriteUpload={onSpriteUpload}
-                    onSurpriseSpriteClick={onSurpriseSpriteClick}
-                />
-                {compact ? library : <div className={styles.stageSelectorWrapper}>
-                    {stageSelector}
-                    <div>{library}</div>
-                </div>}
+        <SpriteSelectorComponent
+            compact={compact}
+            editingTarget={editingTarget}
+            hideSpriteInfo={hideSpriteInfo}
+            hoveredTarget={hoveredTarget}
+            raised={raiseSprites}
+            renameSpriteLabel={renameSpriteLabel}
+            selectedId={editingTarget}
+            spriteFileInput={fileInputRef}
+            sprites={sprites}
+            stageSize={stageSize}
+            stageTile={compact ? stageSelector : null}
+            onChangeSpriteDirection={onChangeSpriteDirection}
+            onChangeSpriteName={onChangeSpriteName}
+            onChangeSpriteRotationStyle={onChangeSpriteRotationStyle}
+            onChangeSpriteSize={onChangeSpriteSize}
+            onChangeSpriteVisibility={onChangeSpriteVisibility}
+            onChangeSpriteX={onChangeSpriteX}
+            onChangeSpriteY={onChangeSpriteY}
+            onDeleteSprite={onDeleteSprite}
+            onDrop={onDrop}
+            onDuplicateSprite={onDuplicateSprite}
+            onExportSprite={onExportSprite}
+            onFileUploadClick={onFileUploadClick}
+            onNewSpriteClick={onNewSpriteClick}
+            onPaintSpriteClick={onPaintSpriteClick}
+            onRenameSprite={onRenameSprite}
+            onSelectSprite={onSelectSprite}
+            onSpriteUpload={onSpriteUpload}
+            onSurpriseSpriteClick={onSurpriseSpriteClick}
+        />
+        <div className={compact ? null : styles.stageSelectorWrapper}>
+            {compact ? null : stageSelector}
+            <div>
+                {spriteLibraryVisible ? (
+                    <SpriteLibrary
+                        vm={vm}
+                        onActivateBlocksTab={onActivateBlocksTab}
+                        onRequestClose={onRequestCloseSpriteLibrary}
+                    />
+                ) : null}
             </div>
-        );
+        </div>
+    </div>);
     }} />
 );
 

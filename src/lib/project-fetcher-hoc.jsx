@@ -20,6 +20,7 @@ import {
     BLOCKS_TAB_INDEX
 } from '../reducers/editor-tab';
 
+import {getHostIntegration} from '../addons/hooks.js';
 import log from './log';
 import storage from './storage';
 import {ProjectUnsharedError, ProjectFetchError, ProjectUnavailableLegalReasons} from './tw-load-project-error';
@@ -122,7 +123,7 @@ const ProjectFetcherHOC = function (WrappedComponent) {
                 ) {
                     projectUrl = `https://${projectUrl}`;
                 }
-                assetPromise = fetch(projectUrl)
+                const load = fetchUrl => fetchUrl(projectUrl)
                     .then(r => {
                         if (!r.ok) {
                             throw new Error(`Request returned status ${r.status}`);
@@ -130,6 +131,7 @@ const ProjectFetcherHOC = function (WrappedComponent) {
                         return r.arrayBuffer();
                     })
                     .then(buffer => ({data: buffer}));
+                assetPromise = getHostIntegration()?.loadProjectUrl?.(load) || load(fetch);
             } else {
                 // TW: Temporary hack for project tokens
                 assetPromise = fetchProjectToken(projectId)

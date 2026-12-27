@@ -1,3 +1,5 @@
+/* The host's wrappers keep upstream's indentation inside them, so that merging upstream stays simple. */
+/* eslint-disable indent, react/jsx-indent, react/jsx-indent-props, react/jsx-closing-tag-location, react/jsx-closing-bracket-location, react/jsx-first-prop-new-line, react/jsx-max-props-per-line, react/jsx-wrap-multilines, max-len */
 import bindAll from 'lodash.bindall';
 import React from 'react';
 import PropTypes from 'prop-types';
@@ -249,44 +251,44 @@ class TargetPane extends React.Component {
         /* eslint-enable no-unused-vars */
         return (
             <React.Fragment>
-                <TargetPaneComponent
-                    {...componentProps}
-                    fileInputRef={this.setFileInput}
-                    onActivateBlocksTab={this.handleActivateBlocksTab}
-                    onChangeSpriteDirection={this.handleChangeSpriteDirection}
-                    onChangeSpriteName={this.handleChangeSpriteName}
-                    onChangeSpriteRotationStyle={this.handleChangeSpriteRotationStyle}
-                    onChangeSpriteSize={this.handleChangeSpriteSize}
-                    onChangeSpriteVisibility={this.handleChangeSpriteVisibility}
-                    onChangeSpriteX={this.handleChangeSpriteX}
-                    onChangeSpriteY={this.handleChangeSpriteY}
-                    onDeleteSprite={this.handleDeleteSprite}
-                    onDrop={this.handleDrop}
-                    onDuplicateSprite={this.handleDuplicateSprite}
-                    onExportSprite={this.handleExportSprite}
-                    onFileUploadClick={this.handleFileUploadClick}
-                    onPaintSpriteClick={this.handlePaintSpriteClick}
-                    onSelectSprite={this.handleSelectSprite}
-                    onSpriteUpload={this.handleSpriteUpload}
-                    onSurpriseSpriteClick={this.handleSurpriseSpriteClick}
-                    onRenameSprite={renameSpriteLabel ? this.handleRequestSpriteRename : null}
-                    renameSpriteLabel={renameSpriteLabel}
-                />
-                {renameSpriteLabel && this.state.renameTarget && <Prompt
-                    defaultValue={this.state.renameTarget.getName()}
-                    isStage={false}
-                    label={this.props.intl.formatMessage({
-                        id: 'gui.SpriteInfo.spritePlaceholder',
-                        defaultMessage: 'Name',
-                        description: 'Placeholder text for sprite name'
-                    })}
-                    showCloudOption={false}
-                    showListMessage={false}
-                    showVariableOptions={false}
-                    title={renameSpriteLabel}
-                    onCancel={this.handleCancelSpriteRename}
-                    onOk={this.handleConfirmSpriteRename}
-                />}
+            <TargetPaneComponent
+                {...componentProps}
+                fileInputRef={this.setFileInput}
+                onActivateBlocksTab={this.handleActivateBlocksTab}
+                onChangeSpriteDirection={this.handleChangeSpriteDirection}
+                onChangeSpriteName={this.handleChangeSpriteName}
+                onChangeSpriteRotationStyle={this.handleChangeSpriteRotationStyle}
+                onChangeSpriteSize={this.handleChangeSpriteSize}
+                onChangeSpriteVisibility={this.handleChangeSpriteVisibility}
+                onChangeSpriteX={this.handleChangeSpriteX}
+                onChangeSpriteY={this.handleChangeSpriteY}
+                onDeleteSprite={this.handleDeleteSprite}
+                onDrop={this.handleDrop}
+                onDuplicateSprite={this.handleDuplicateSprite}
+                onExportSprite={this.handleExportSprite}
+                onFileUploadClick={this.handleFileUploadClick}
+                onPaintSpriteClick={this.handlePaintSpriteClick}
+                onSelectSprite={this.handleSelectSprite}
+                onSpriteUpload={this.handleSpriteUpload}
+                onSurpriseSpriteClick={this.handleSurpriseSpriteClick}
+                onRenameSprite={renameSpriteLabel ? this.handleRequestSpriteRename : null}
+                renameSpriteLabel={renameSpriteLabel}
+            />
+            {renameSpriteLabel && this.state.renameTarget && <Prompt
+                defaultValue={this.state.renameTarget.getName()}
+                isStage={false}
+                label={this.props.intl.formatMessage({
+                    id: 'gui.SpriteInfo.spritePlaceholder',
+                    defaultMessage: 'Name',
+                    description: 'Placeholder text for sprite name'
+                })}
+                showCloudOption={false}
+                showListMessage={false}
+                showVariableOptions={false}
+                title={renameSpriteLabel}
+                onCancel={this.handleCancelSpriteRename}
+                onOk={this.handleConfirmSpriteRename}
+            />}
             </React.Fragment>
         );
     }

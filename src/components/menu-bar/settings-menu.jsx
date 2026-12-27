@@ -39,14 +39,6 @@ export const SettingsMenuItems = ({
     </MenuSection>
 );
 
-SettingsMenuItems.propTypes = {
-    canChangeLanguage: PropTypes.bool,
-    canChangeTheme: PropTypes.bool,
-    onClickDesktopSettings: PropTypes.func,
-    onOpenCustomSettings: PropTypes.func,
-    onRequestClose: PropTypes.func
-};
-
 const SettingsMenu = ({
     canChangeLanguage,
     canChangeTheme,
@@ -107,5 +99,7 @@ SettingsMenu.propTypes = {
     onRequestOpen: PropTypes.func,
     settingsMenuOpen: PropTypes.bool
 };
+
+SettingsMenuItems.propTypes = SettingsMenu.propTypes;
 
 export default SettingsMenu;

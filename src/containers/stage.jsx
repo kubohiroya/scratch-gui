@@ -113,7 +113,7 @@ class Stage extends React.Component {
     }
     componentDidUpdate (prevProps) {
         if (prevProps.stageInputDocument !== this.props.stageInputDocument) {
-            this.detachInputDocument();
+            this.detachInputDocument?.();
             this.setInputDocument(this.props.stageInputDocument);
         }
         if (this.props.isColorPicking && !prevProps.isColorPicking) {
@@ -126,7 +126,7 @@ class Stage extends React.Component {
     }
     componentWillUnmount () {
         this.detachMouseEvents(this.canvas);
-        this.detachInputDocument();
+        this.detachInputDocument?.();
         this.detachRectEvents();
         this.stopColorPickingLoop();
         this.props.vm.runtime.removeListener('QUESTION', this.questionListener);
@@ -152,18 +152,27 @@ class Stage extends React.Component {
         cancelAnimationFrame(this.animationFrameId);
     }
     attachMouseEvents (canvas) {
+        document.addEventListener('mousemove', this.onMouseMove);
+        document.addEventListener('mouseup', this.onMouseUp);
+        document.addEventListener('touchmove', this.onMouseMove);
+        document.addEventListener('touchend', this.onMouseUp);
         canvas.addEventListener('mousedown', this.onMouseDown);
         canvas.addEventListener('touchstart', this.onMouseDown);
         canvas.addEventListener('wheel', this.onWheel);
         canvas.addEventListener('contextmenu', this.onContextMenu);
     }
     detachMouseEvents (canvas) {
+        document.removeEventListener('mousemove', this.onMouseMove);
+        document.removeEventListener('mouseup', this.onMouseUp);
+        document.removeEventListener('touchmove', this.onMouseMove);
+        document.removeEventListener('touchend', this.onMouseUp);
         canvas.removeEventListener('mousedown', this.onMouseDown);
         canvas.removeEventListener('touchstart', this.onMouseDown);
         canvas.removeEventListener('wheel', this.onWheel);
         canvas.removeEventListener('contextmenu', this.onContextMenu);
     }
     setInputDocument (external) {
+        this.detachInputDocument = null;
         if (external && attachStageInput) {
             this.detachInputDocument = attachStageInput({
                 document: external,
@@ -179,18 +188,7 @@ class Stage extends React.Component {
                     return true;
                 }
             });
-            return;
         }
-        document.addEventListener('mousemove', this.onMouseMove);
-        document.addEventListener('mouseup', this.onMouseUp);
-        document.addEventListener('touchmove', this.onMouseMove);
-        document.addEventListener('touchend', this.onMouseUp);
-        this.detachInputDocument = () => {
-            document.removeEventListener('mousemove', this.onMouseMove);
-            document.removeEventListener('mouseup', this.onMouseUp);
-            document.removeEventListener('touchmove', this.onMouseMove);
-            document.removeEventListener('touchend', this.onMouseUp);
-        };
     }
     attachRectEvents () {
         window.addEventListener('resize', this.updateRect);
@@ -203,7 +201,9 @@ class Stage extends React.Component {
     updateRect () {
         this.rect = this.canvas.getBoundingClientRect();
     }
-    refreshInputRect () {
+    refreshInputRect (e) {
+        // While the stage is in another window, that window's events move the pointer instead.
+        if (this.detachInputDocument && e.currentTarget === document) return false;
         if (!this.props.refreshInputBounds) return true;
         this.updateRect();
         return this.rect.width > 0 && this.rect.height > 0;
@@ -238,7 +238,7 @@ class Stage extends React.Component {
         this.props.vm.setEditingTarget(targetId);
     }
     onMouseMove (e) {
-        if (!this.refreshInputRect()) return;
+        if (!this.refreshInputRect(e)) return;
         const {x, y} = getEventXY(e);
         const mousePosition = [x - this.rect.left, y - this.rect.top];
 
@@ -281,7 +281,7 @@ class Stage extends React.Component {
         this.props.vm.postIOData('mouse', coordinates);
     }
     onMouseUp (e) {
-        if (!this.refreshInputRect()) return;
+        if (!this.refreshInputRect(e)) return;
         const {x, y} = getEventXY(e);
         const mousePosition = [x - this.rect.left, y - this.rect.top];
         this.cancelMouseDownTimeout();
