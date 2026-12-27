@@ -1,3 +1,4 @@
+import { getHostIntegration } from "../../hooks.js";
 import downloadBlob from "../../libraries/common/cs/download-blob.js";
 
 export default async ({ addon, console, msg }) => {
@@ -345,6 +346,10 @@ export default async ({ addon, console, msg }) => {
         }
       });
     }
-    elem.parentElement.appendChild(recordElem);
+    // Each pass may follow a language change, and the host shows an idle button by its current text.
+    if (getHostIntegration() && !isRecording && !isWaitingForFlag) recordElem.textContent = msg("record");
+    if (!getHostIntegration()?.setRecordMenuButton?.(addon.tab.traps.vm, recordElem, msg("record"))) {
+      elem.parentElement.appendChild(recordElem);
+    }
   }
 };
