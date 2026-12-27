@@ -105,8 +105,6 @@ import {notScratchDesktop} from '../../lib/isScratchDesktop.js';
 import {APP_NAME} from '../../lib/brand.js';
 
 import {getHostIntegration} from '../../addons/hooks.js';
-import InlineMessages from '../../containers/inline-messages.jsx';
-import extensionIcon from '../gui/icon--extensions.svg';
 
 const twMessages = defineMessages({
     compileError: {
@@ -1146,7 +1144,6 @@ const mapStateToProps = (state, ownProps) => {
         authorUsername: state.scratchGui.tw.author.username,
         authorThumbnailUrl: state.scratchGui.tw.author.thumbnail,
         projectId: state.scratchGui.projectState.projectId,
-        projectChanged: state.scratchGui.projectChanged,
         aboutMenuOpen: aboutMenuOpen(state),
         accountMenuOpen: accountMenuOpen(state),
         currentLocale: state.locales.locale,
@@ -1220,15 +1217,5 @@ export default compose(
         mapDispatchToProps
     )
 )(getHostIntegration()?.extendMenuBar?.(MenuBar, {
-    host: getHostIntegration(),
-    ChangeUsername,
-    InlineMessages,
-    MenuBarMenu,
-    MenuItem,
-    MenuLabel,
-    MenuSection,
-    SB3Downloader,
-    dropdownCaret,
-    extensionIcon,
-    styles
+    host: getHostIntegration(), ChangeUsername, MenuBarMenu, MenuItem, MenuSection, SB3Downloader, styles
 }) || MenuBar);
