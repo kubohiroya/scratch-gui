@@ -100,10 +100,6 @@ class CostumeTab extends React.Component {
         } else {
             this.state = {selectedCostumeIndex: 0};
         }
-        this.state.selectedCostumeIndex = this.restoreAssetSelection(props, this.state.selectedCostumeIndex);
-    }
-    componentDidMount () {
-        this.rememberAssetSelection();
     }
     componentWillReceiveProps (nextProps) {
         const {
@@ -117,10 +113,7 @@ class CostumeTab extends React.Component {
             return;
         }
 
-        if (nextProps.assetSelection &&
-            (this.props.assetSelection !== nextProps.assetSelection || this.props.editingTarget !== editingTarget)) {
-            this.setState({selectedCostumeIndex: this.restoreAssetSelection(nextProps, target.currentCostume)});
-        } else if (this.props.editingTarget === editingTarget) {
+        if (this.props.editingTarget === editingTarget) {
             // If costumes have been added or removed, change costumes to the editing target's
             // current costume.
             const oldTarget = this.props.sprites[editingTarget] ?
@@ -134,24 +127,6 @@ class CostumeTab extends React.Component {
         } else {
             // If switching editing targets, update the costume index
             this.setState({selectedCostumeIndex: target.currentCostume});
-        }
-    }
-    componentDidUpdate () {
-        this.rememberAssetSelection();
-    }
-    restoreAssetSelection (props, fallback) {
-        if (!props.assetSelection) return fallback;
-        const target = props.vm.editingTarget;
-        return (target && props.assetSelection.restore(target, target.getCostumes())) ?? fallback;
-    }
-    rememberAssetSelection () {
-        const {assetSelection, vm} = this.props;
-        if (!assetSelection) return;
-        const target = vm.editingTarget;
-        if (target) {
-            assetSelection.remember(
-                target, target.getCostumes()[this.state.selectedCostumeIndex], this.handleSelectCostume
-            );
         }
     }
     handleSelectCostume (costumeIndex) {
@@ -357,11 +332,7 @@ class CostumeTab extends React.Component {
 }
 
 CostumeTab.propTypes = {
-    assetSelection: PropTypes.shape({
-        restore: PropTypes.func.isRequired,
-        remember: PropTypes.func.isRequired,
-        renderPanel: PropTypes.func
-    }),
+    assetSelection: PropTypes.shape({}),
     dispatchUpdateRestore: PropTypes.func,
     editingTarget: PropTypes.string,
     intl: intlShape,
@@ -417,5 +388,5 @@ export default errorBoundaryHOC('Costume Tab')(
     injectIntl(connect(
         mapStateToProps,
         mapDispatchToProps
-    )(CostumeTab))
+    )(getHostIntegration()?.extendAssetTab?.(CostumeTab, 'costume') || CostumeTab))
 );

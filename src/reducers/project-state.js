@@ -118,10 +118,9 @@ const reducer = function (state, action) {
 
     switch (action.type) {
     case CANCEL_SECURITY_LOAD:
-        return getHostIntegration()?.createCancelSecurityLoad?.(initialState, defaultProjectId, LoadingState,
-            getHostIntegration()?.hostIntegration?.(), state) || Object.assign({}, initialState, {
-            loadingState: LoadingState.FETCHING_NEW_DEFAULT, projectId: defaultProjectId
-        });
+        // Only a host dispatches this, and it says where to go from here.
+        return getHostIntegration().createCancelSecurityLoad(initialState, defaultProjectId, LoadingState,
+            getHostIntegration().hostIntegration?.(), state);
     case DONE_CREATING_NEW:
         // We need to set project id since we just created new project on the server.
         // No need to load, we should have data already in vm.

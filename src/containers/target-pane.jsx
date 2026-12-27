@@ -1,5 +1,3 @@
-/* The host's wrappers keep upstream's indentation inside them, so that merging upstream stays simple. */
-/* eslint-disable indent, react/jsx-indent, react/jsx-indent-props, react/jsx-closing-tag-location, react/jsx-closing-bracket-location, react/jsx-first-prop-new-line, react/jsx-max-props-per-line, react/jsx-wrap-multilines, max-len */
 import bindAll from 'lodash.bindall';
 import React from 'react';
 import PropTypes from 'prop-types';
@@ -16,6 +14,7 @@ import {showStandardAlert, closeAlertWithId} from '../reducers/alerts';
 import {setRestore} from '../reducers/restore-deletion';
 import DragConstants from '../lib/drag-constants';
 import TargetPaneComponent from '../components/target-pane/target-pane.jsx';
+import {getHostIntegration} from '../addons/hooks.js';
 import Prompt from './prompt.jsx';
 import {getSpriteLibrary} from '../lib/libraries/tw-async-libraries';
 import {handleFileUpload, spriteUpload} from '../lib/file-uploader.js';
@@ -49,14 +48,10 @@ class TargetPane extends React.Component {
             'handleSelectSprite',
             'handleSurpriseSpriteClick',
             'handlePaintSpriteClick',
-            'handleRequestSpriteRename',
-            'handleConfirmSpriteRename',
-            'handleCancelSpriteRename',
             'handleFileUploadClick',
             'handleSpriteUpload',
             'setFileInput'
         ]);
-        this.state = {renameTarget: null};
     }
     componentDidMount () {
         this.props.vm.addListener('BLOCK_DRAG_END', this.handleBlockDragEnd);
@@ -72,22 +67,6 @@ class TargetPane extends React.Component {
     }
     handleChangeSpriteName (name) {
         this.props.vm.renameSprite(this.props.editingTarget, name);
-    }
-    handleRequestSpriteRename (id) {
-        const target = this.props.vm.runtime.getTargetById(id);
-        if (target && !target.isStage) this.setState({renameTarget: target});
-    }
-    handleConfirmSpriteRename (value) {
-        const {renameTarget} = this.state;
-        const {vm} = this.props;
-        const name = value.trim();
-        if (name && renameTarget && vm.runtime.getTargetById(renameTarget.id) === renameTarget) {
-            vm.renameSprite(renameTarget.id, name);
-        }
-        this.handleCancelSpriteRename();
-    }
-    handleCancelSpriteRename () {
-        this.setState({renameTarget: null});
     }
     handleChangeSpriteSize (size) {
         this.props.vm.postSpriteInfo({size});
@@ -244,13 +223,11 @@ class TargetPane extends React.Component {
             onHighlightTarget,
             onReceivedBlocks,
             onShowImporting,
-            renameSpriteLabel,
             workspaceMetrics,
             ...componentProps
         } = this.props;
         /* eslint-enable no-unused-vars */
         return (
-            <React.Fragment>
             <TargetPaneComponent
                 {...componentProps}
                 fileInputRef={this.setFileInput}
@@ -271,25 +248,7 @@ class TargetPane extends React.Component {
                 onSelectSprite={this.handleSelectSprite}
                 onSpriteUpload={this.handleSpriteUpload}
                 onSurpriseSpriteClick={this.handleSurpriseSpriteClick}
-                onRenameSprite={renameSpriteLabel ? this.handleRequestSpriteRename : null}
-                renameSpriteLabel={renameSpriteLabel}
             />
-            {renameSpriteLabel && this.state.renameTarget && <Prompt
-                defaultValue={this.state.renameTarget.getName()}
-                isStage={false}
-                label={this.props.intl.formatMessage({
-                    id: 'gui.SpriteInfo.spritePlaceholder',
-                    defaultMessage: 'Name',
-                    description: 'Placeholder text for sprite name'
-                })}
-                showCloudOption={false}
-                showListMessage={false}
-                showVariableOptions={false}
-                title={renameSpriteLabel}
-                onCancel={this.handleCancelSpriteRename}
-                onOk={this.handleConfirmSpriteRename}
-            />}
-            </React.Fragment>
         );
     }
 }
@@ -345,4 +304,4 @@ const mapDispatchToProps = dispatch => ({
 export default injectIntl(connect(
     mapStateToProps,
     mapDispatchToProps
-)(TargetPane));
+)(getHostIntegration()?.extendTargetPane?.(TargetPane, {Prompt}) || TargetPane));
