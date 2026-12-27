@@ -7,7 +7,6 @@ import {getHostIntegration} from '../addons/hooks';
 import SpriteInfoComponent from '../components/sprite-info/sprite-info.jsx';
 
 const wrapSpriteInfo = getHostIntegration()?.wrapSpriteInfo;
-export const hasHostSpriteProperties = Boolean(wrapSpriteInfo);
 
 class SpriteInfo extends React.Component {
     constructor (props) {

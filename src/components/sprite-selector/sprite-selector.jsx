@@ -1,12 +1,9 @@
-/* The host's wrappers keep upstream's indentation inside them, so that merging upstream stays simple. */
-/* eslint-disable indent, react/jsx-indent, react/jsx-indent-props, react/jsx-closing-tag-location, react/jsx-closing-bracket-location, react/jsx-first-prop-new-line, react/jsx-max-props-per-line, react/jsx-wrap-multilines, max-len */
-import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
 import {defineMessages, injectIntl, intlShape} from 'react-intl';
 
 import Box from '../box/box.jsx';
-import SpriteInfo, {hasHostSpriteProperties} from '../../containers/sprite-info.jsx';
+import SpriteInfo from '../../containers/sprite-info.jsx';
 import SpriteList from './sprite-list.jsx';
 import ActionMenu from '../action-menu/action-menu.jsx';
 import {STAGE_DISPLAY_SIZES} from '../../lib/layout-constants';
@@ -20,9 +17,6 @@ import paintIcon from '../action-menu/icon--paint.svg';
 import spriteIcon from '../action-menu/icon--sprite.svg';
 import surpriseIcon from '../action-menu/icon--surprise.svg';
 import searchIcon from '../action-menu/icon--search.svg';
-
-const TargetListPanel = getHostIntegration()?.TargetListPanel || React.Fragment;
-const spriteListClasses = getHostIntegration()?.spriteListClasses;
 
 const messages = defineMessages({
     addSpriteFromLibrary: {
@@ -50,7 +44,6 @@ const messages = defineMessages({
 const SpriteSelectorComponent = function (props) {
     const {
         editingTarget,
-        hostList,
         hoveredTarget,
         intl,
         onChangeSpriteDirection,
@@ -85,12 +78,11 @@ const SpriteSelectorComponent = function (props) {
     }
     return (
         <Box
-            className={classNames(styles.spriteSelector,
-                (hasHostSpriteProperties || hostList.compact) && spriteListClasses?.selector)}
+            className={styles.spriteSelector}
             {...componentProps}
         >
 
-            {!hostList.hideSpriteInfo && <SpriteInfo
+            <SpriteInfo
                 direction={selectedSprite.direction}
                 disabled={spriteInfoDisabled}
                 name={selectedSprite.name}
@@ -107,12 +99,10 @@ const SpriteSelectorComponent = function (props) {
                 onChangeVisibility={onChangeSpriteVisibility}
                 onChangeX={onChangeSpriteX}
                 onChangeY={onChangeSpriteY}
-            />}
+            />
 
-            <TargetListPanel>
             <SpriteList
                 editingTarget={editingTarget}
-                hostList={hostList}
                 hoveredTarget={hoveredTarget}
                 items={Object.keys(sprites).map(id => sprites[id])}
                 raised={raised}
@@ -153,14 +143,12 @@ const SpriteSelectorComponent = function (props) {
                 tooltipPlace={isRtl(intl.locale) ? 'right' : 'left'}
                 onClick={onNewSpriteClick}
             />
-            </TargetListPanel>
         </Box>
     );
 };
 
 SpriteSelectorComponent.propTypes = {
     editingTarget: PropTypes.string,
-    hostList: PropTypes.shape({compact: PropTypes.bool, hideSpriteInfo: PropTypes.bool}).isRequired,
     hoveredTarget: PropTypes.shape({
         hoveredSprite: PropTypes.string,
         receivedBlocks: PropTypes.bool
@@ -202,4 +190,7 @@ SpriteSelectorComponent.propTypes = {
     stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired
 };
 
-export default injectIntl(SpriteSelectorComponent);
+export default injectIntl(
+    getHostIntegration()?.extendSpriteSelector?.(SpriteSelectorComponent, getHostIntegration()) ||
+        SpriteSelectorComponent
+);

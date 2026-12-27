@@ -15,22 +15,7 @@ import styles from './sprite-selector.css';
 
 const ThrottledSpriteSelectorItem = ThrottledPropertyHOC('asset', 500)(SpriteSelectorItem);
 
-const SpriteGrid = getHostIntegration()?.SpriteGrid ||
-    (({className, children}) => <Box className={className}>{children}</Box>);
-
-const spriteListClasses = getHostIntegration()?.spriteListClasses;
-
-const useSpriteCodeWindows = getHostIntegration()?.useSpriteCodeWindows || (() => null);
-
 const SpriteList = function (props) {
-    const codeWindows = useSpriteCodeWindows();
-    const {compact, onRenameSprite, renameSpriteLabel, stageTile} = props.hostList;
-    // The same function until something it shows changes, so that the sprites do not all render again.
-    const renderEditorMenu = React.useCallback(({MenuItem}, rename, id) => ({
-        // eslint-disable-next-line react/jsx-no-bind
-        open: codeWindows && <MenuItem onClick={() => codeWindows.open(id)}>{codeWindows.openLabel}</MenuItem>,
-        rename: rename && renameSpriteLabel ? <MenuItem onClick={rename}>{renameSpriteLabel}</MenuItem> : null
-    }), [codeWindows, renameSpriteLabel]);
     const {
         containerRef,
         editingTarget,
@@ -53,16 +38,13 @@ const SpriteList = function (props) {
 
     return (
         <Box
-            className={classNames(styles.scrollWrapper, spriteListClasses?.scroll,
-                compact && spriteListClasses?.compact, {
-                    [styles.scrollWrapperDragging]: draggingType === DragConstants.BACKPACK_SPRITE
-                })}
+            className={classNames(styles.scrollWrapper, {
+                [styles.scrollWrapperDragging]: draggingType === DragConstants.BACKPACK_SPRITE
+            })}
             componentRef={containerRef}
         >
-            <SpriteGrid
+            <Box
                 className={styles.itemsWrapper}
-                compact={compact}
-                stageTile={stageTile}
             >
                 {items.map((sprite, index) => {
 
@@ -108,18 +90,16 @@ const SpriteList = function (props) {
                                 index={index}
                                 key={sprite.id}
                                 name={sprite.name}
-                                selected={sprite.id === (codeWindows ? codeWindows.selectedId : selectedId)}
-                                onClick={codeWindows?.select || onSelectSprite}
-                                renderEditorMenu={codeWindows || renameSpriteLabel ? renderEditorMenu : null}
+                                selected={sprite.id === selectedId}
+                                onClick={onSelectSprite}
                                 onDeleteButtonClick={onDeleteSprite}
                                 onDuplicateButtonClick={onDuplicateSprite}
                                 onExportButtonClick={onExportSprite}
-                                onRenameButtonClick={onRenameSprite}
                             />
                         </SortableAsset>
                     );
                 })}
-            </SpriteGrid>
+            </Box>
         </Box>
     );
 };
@@ -129,12 +109,6 @@ SpriteList.propTypes = {
     draggingIndex: PropTypes.number,
     draggingType: PropTypes.oneOf(Object.keys(DragConstants)),
     editingTarget: PropTypes.string,
-    hostList: PropTypes.shape({
-        compact: PropTypes.bool,
-        onRenameSprite: PropTypes.func,
-        renameSpriteLabel: PropTypes.string,
-        stageTile: PropTypes.node
-    }).isRequired,
     hoveredTarget: PropTypes.shape({
         hoveredSprite: PropTypes.string,
         receivedBlocks: PropTypes.bool,
@@ -162,4 +136,6 @@ SpriteList.propTypes = {
     selectedId: PropTypes.string
 };
 
-export default SortableHOC(SpriteList);
+export default SortableHOC(
+    getHostIntegration()?.extendSpriteList?.(SpriteList, getHostIntegration()) || SpriteList
+);

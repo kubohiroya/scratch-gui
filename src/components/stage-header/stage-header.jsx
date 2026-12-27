@@ -24,9 +24,6 @@ import styles from './stage-header.css';
 
 import FullscreenAPI from '../../lib/tw-fullscreen-api';
 
-const StageDisplayMenu = getHostIntegration()?.StageDisplayMenu;
-const SizeButtons = StageDisplayMenu ? () => null : ToggleButtons;
-
 const messages = defineMessages({
     largeStageSizeMessage: {
         defaultMessage: 'Switch to large stage',
@@ -70,7 +67,6 @@ const enableSettingsButton = new URLSearchParams(location.search).has('settings-
 const StageHeaderComponent = function (props) {
     const {
         customStageSize,
-        hostLayout,
         showFixedLargeSize,
         isFullScreen,
         isPlayerOnly,
@@ -82,7 +78,6 @@ const StageHeaderComponent = function (props) {
         onSetStageFull,
         onOpenSettings,
         isEmbedded,
-        stageDisplayWidth,
         stageSize,
         stageSizeMode,
         vm
@@ -90,9 +85,7 @@ const StageHeaderComponent = function (props) {
 
     let header = null;
 
-    const stageDimensions = getStageDimensions(
-        stageSize, customStageSize, isFullScreen || isEmbedded, stageDisplayWidth
-    );
+    const stageDimensions = getStageDimensions(stageSize, customStageSize, isFullScreen || isEmbedded);
 
     if (isFullScreen || isEmbedded) {
         const settingsButton = isEmbedded && enableSettingsButton ? (
@@ -165,21 +158,15 @@ const StageHeaderComponent = function (props) {
             </Box>
         );
     } else {
-        const selectPreset = action => (hostLayout.handleStagePreset ? () => {
-            hostLayout.handleStagePreset();
-            action();
-        } : action);
-        let stageSizeButtons;
         const stageControls =
             isPlayerOnly ? (
                 []
             ) : (
                 <div className={styles.stageSizeToggleGroup}>
-                    {hostLayout.stageTools}
-                    <SizeButtons
-                        buttons={stageSizeButtons = [
+                    <ToggleButtons
+                        buttons={[
                             {
-                                handleClick: selectPreset(onSetStageSmall),
+                                handleClick: onSetStageSmall,
                                 icon: smallStageIcon,
                                 iconClassName: styles.stageButtonIcon,
                                 isSelected: stageSizeMode === STAGE_SIZE_MODES.small,
@@ -187,7 +174,7 @@ const StageHeaderComponent = function (props) {
                             },
                             ...(showFixedLargeSize ? [
                                 {
-                                    handleClick: selectPreset(onSetStageLarge),
+                                    handleClick: onSetStageLarge,
                                     icon: largeStageIcon,
                                     iconClassName: styles.stageButtonIcon,
                                     isSelected: stageSizeMode === STAGE_SIZE_MODES.large,
@@ -195,7 +182,7 @@ const StageHeaderComponent = function (props) {
                                 }
                             ] : []),
                             {
-                                handleClick: selectPreset(onSetStageFull),
+                                handleClick: onSetStageFull,
                                 icon: showFixedLargeSize ? fullStageIcon : largeStageIcon,
                                 iconClassName: styles.stageButtonIcon,
                                 isSelected: stageSizeMode === STAGE_SIZE_MODES.full,
@@ -209,8 +196,7 @@ const StageHeaderComponent = function (props) {
             <Box
                 className={styles.stageHeaderWrapper}
                 // + 2 px because the stage will have 2 pixels of border around it
-                style={typeof stageDisplayWidth === 'number' ? {width: '100%'} :
-                    {minWidth: `${Math.max(stageDimensions.width, getMinWidth(stageSize)) + 2}px`}}
+                style={{minWidth: `${Math.max(stageDimensions.width, getMinWidth(stageSize)) + 2}px`}}
             >
                 <Box className={styles.stageMenuWrapper}>
                     <Controls
@@ -222,14 +208,7 @@ const StageHeaderComponent = function (props) {
                         key="editor" // addons require the HTML element to be not be re-used by in-editor buttons
                     >
                         {stageControls}
-                        {StageDisplayMenu && !isPlayerOnly ? <StageDisplayMenu
-                            fullscreen={{
-                                handleClick: onSetStageFullScreen,
-                                title: props.intl.formatMessage(messages.fullScreenMessage)
-                            }}
-                            locale={props.intl.locale}
-                            presets={stageSizeButtons}
-                        /> : <div>
+                        <div>
                             <Button
                                 className={styles.stageButton}
                                 onClick={onSetStageFullScreen}
@@ -242,7 +221,7 @@ const StageHeaderComponent = function (props) {
                                     title={props.intl.formatMessage(messages.fullscreenControl)}
                                 />
                             </Button>
-                        </div>}
+                        </div>
                     </div>
                 </Box>
             </Box>
@@ -274,8 +253,6 @@ StageHeaderComponent.propTypes = {
     onSetStageFull: PropTypes.func.isRequired,
     onOpenSettings: PropTypes.func.isRequired,
     isEmbedded: PropTypes.bool.isRequired,
-    hostLayout: PropTypes.shape({handleStagePreset: PropTypes.func, stageTools: PropTypes.node}).isRequired,
-    stageDisplayWidth: PropTypes.number,
     stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)),
     stageSizeMode: PropTypes.oneOf(Object.keys(STAGE_SIZE_MODES)),
     vm: PropTypes.instanceOf(VM).isRequired
@@ -287,4 +264,4 @@ StageHeaderComponent.defaultProps = {
 
 export default injectIntl(connect(
     mapStateToProps
-)(StageHeaderComponent));
+)(getHostIntegration()?.extendStageHeader?.(StageHeaderComponent, getHostIntegration()) || StageHeaderComponent));

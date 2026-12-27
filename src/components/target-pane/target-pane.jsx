@@ -1,5 +1,3 @@
-/* The host's wrappers keep upstream's indentation inside them, so that merging upstream stays simple. */
-/* eslint-disable indent, react/jsx-indent, react/jsx-indent-props, react/jsx-closing-tag-location, react/jsx-closing-bracket-location, react/jsx-first-prop-new-line, react/jsx-max-props-per-line, react/jsx-wrap-multilines, max-len */
 import PropTypes from 'prop-types';
 import React from 'react';
 
@@ -13,8 +11,6 @@ import {STAGE_DISPLAY_SIZES} from '../../lib/layout-constants';
 
 import styles from './target-pane.css';
 
-const TargetListLayout = getHostIntegration()?.TargetListLayout || (({render}) => render(false));
-
 /*
  * Pane that contains the sprite selector, sprite info, stage selector,
  * and the new sprite, costume and backdrop buttons
@@ -24,7 +20,6 @@ const TargetListLayout = getHostIntegration()?.TargetListLayout || (({render}) =
 const TargetPane = ({
     editingTarget,
     fileInputRef,
-    hideSpriteInfo,
     hoveredTarget,
     spriteLibraryVisible,
     onActivateBlocksTab,
@@ -42,30 +37,17 @@ const TargetPane = ({
     onFileUploadClick,
     onNewSpriteClick,
     onPaintSpriteClick,
-    onRenameSprite,
     onRequestCloseSpriteLibrary,
     onSelectSprite,
     onSpriteUpload,
     onSurpriseSpriteClick,
     raiseSprites,
-    renameSpriteLabel,
     stage,
     stageSize,
     sprites,
     vm,
     ...componentProps
 }) => (
-    // eslint-disable-next-line react/jsx-no-bind
-    <TargetListLayout render={compact => {
-        const stageSelector = stage.id && <StageSelector
-            asset={stage.costume && stage.costume.asset}
-            backdropCount={stage.costumeCount}
-            compact={compact}
-            id={stage.id}
-            selected={stage.id === editingTarget}
-            onSelect={onSelectSprite}
-        />;
-        return (
     <div
         className={styles.targetPane}
         {...componentProps}
@@ -73,7 +55,6 @@ const TargetPane = ({
 
         <SpriteSelectorComponent
             editingTarget={editingTarget}
-            hostList={{compact, hideSpriteInfo, onRenameSprite, renameSpriteLabel, stageTile: compact ? stageSelector : null}}
             hoveredTarget={hoveredTarget}
             raised={raiseSprites}
             selectedId={editingTarget}
@@ -98,8 +79,17 @@ const TargetPane = ({
             onSpriteUpload={onSpriteUpload}
             onSurpriseSpriteClick={onSurpriseSpriteClick}
         />
-        <div className={compact ? null : styles.stageSelectorWrapper}>
-            {compact ? null : stageSelector}
+        <div className={styles.stageSelectorWrapper}>
+            {stage.id && <StageSelector
+                asset={
+                    stage.costume &&
+                    stage.costume.asset
+                }
+                backdropCount={stage.costumeCount}
+                id={stage.id}
+                selected={stage.id === editingTarget}
+                onSelect={onSelectSprite}
+            />}
             <div>
                 {spriteLibraryVisible ? (
                     <SpriteLibrary
@@ -110,8 +100,7 @@ const TargetPane = ({
                 ) : null}
             </div>
         </div>
-    </div>);
-    }} />
+    </div>
 );
 
 const spriteShape = PropTypes.shape({
@@ -141,7 +130,6 @@ TargetPane.propTypes = {
     editingTarget: PropTypes.string,
     extensionLibraryVisible: PropTypes.bool,
     fileInputRef: PropTypes.func,
-    hideSpriteInfo: PropTypes.bool,
     hoveredTarget: PropTypes.shape({
         hoveredSprite: PropTypes.string,
         receivedBlocks: PropTypes.bool
@@ -161,14 +149,12 @@ TargetPane.propTypes = {
     onFileUploadClick: PropTypes.func,
     onNewSpriteClick: PropTypes.func,
     onPaintSpriteClick: PropTypes.func,
-    onRenameSprite: PropTypes.func,
     onRequestCloseExtensionLibrary: PropTypes.func,
     onRequestCloseSpriteLibrary: PropTypes.func,
     onSelectSprite: PropTypes.func,
     onSpriteUpload: PropTypes.func,
     onSurpriseSpriteClick: PropTypes.func,
     raiseSprites: PropTypes.bool,
-    renameSpriteLabel: PropTypes.string,
     spriteLibraryVisible: PropTypes.bool,
     sprites: PropTypes.objectOf(spriteShape),
     stage: spriteShape,
@@ -176,4 +162,4 @@ TargetPane.propTypes = {
     vm: PropTypes.instanceOf(VM)
 };
 
-export default TargetPane;
+export default getHostIntegration()?.extendTargetPaneComponent?.(TargetPane, getHostIntegration()) || TargetPane;
