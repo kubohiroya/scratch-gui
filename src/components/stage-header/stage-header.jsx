@@ -70,13 +70,13 @@ const enableSettingsButton = new URLSearchParams(location.search).has('settings-
 const StageHeaderComponent = function (props) {
     const {
         customStageSize,
+        hostLayout,
         showFixedLargeSize,
         isFullScreen,
         isPlayerOnly,
         onKeyPress,
         onSetStageFullScreen,
         onSetStageUnFullScreen,
-        onStagePreset,
         onSetStageLarge,
         onSetStageSmall,
         onSetStageFull,
@@ -84,7 +84,6 @@ const StageHeaderComponent = function (props) {
         isEmbedded,
         stageDisplayWidth,
         stageSize,
-        stageTools,
         stageSizeMode,
         vm
     } = props;
@@ -166,8 +165,8 @@ const StageHeaderComponent = function (props) {
             </Box>
         );
     } else {
-        const selectPreset = action => (onStagePreset ? () => {
-            onStagePreset();
+        const selectPreset = action => (hostLayout.handleStagePreset ? () => {
+            hostLayout.handleStagePreset();
             action();
         } : action);
         let stageSizeButtons;
@@ -176,7 +175,7 @@ const StageHeaderComponent = function (props) {
                 []
             ) : (
                 <div className={styles.stageSizeToggleGroup}>
-                    {stageTools}
+                    {hostLayout.stageTools}
                     <SizeButtons
                         buttons={stageSizeButtons = [
                             {
@@ -275,9 +274,8 @@ StageHeaderComponent.propTypes = {
     onSetStageFull: PropTypes.func.isRequired,
     onOpenSettings: PropTypes.func.isRequired,
     isEmbedded: PropTypes.bool.isRequired,
+    hostLayout: PropTypes.shape({handleStagePreset: PropTypes.func, stageTools: PropTypes.node}).isRequired,
     stageDisplayWidth: PropTypes.number,
-    stageTools: PropTypes.node,
-    onStagePreset: PropTypes.func,
     stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)),
     stageSizeMode: PropTypes.oneOf(Object.keys(STAGE_SIZE_MODES)),
     vm: PropTypes.instanceOf(VM).isRequired

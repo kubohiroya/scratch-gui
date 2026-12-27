@@ -49,9 +49,8 @@ const messages = defineMessages({
 
 const SpriteSelectorComponent = function (props) {
     const {
-        compact,
         editingTarget,
-        hideSpriteInfo,
+        hostList,
         hoveredTarget,
         intl,
         onChangeSpriteDirection,
@@ -68,17 +67,14 @@ const SpriteSelectorComponent = function (props) {
         onFileUploadClick,
         onNewSpriteClick,
         onPaintSpriteClick,
-        onRenameSprite,
         onSelectSprite,
         onSpriteUpload,
         onSurpriseSpriteClick,
         raised,
-        renameSpriteLabel,
         selectedId,
         spriteFileInput,
         sprites,
         stageSize,
-        stageTile,
         ...componentProps
     } = props;
     let selectedSprite = sprites[selectedId];
@@ -90,11 +86,11 @@ const SpriteSelectorComponent = function (props) {
     return (
         <Box
             className={classNames(styles.spriteSelector,
-                (hasHostSpriteProperties || compact) && spriteListClasses?.selector)}
+                (hasHostSpriteProperties || hostList.compact) && spriteListClasses?.selector)}
             {...componentProps}
         >
 
-            {!hideSpriteInfo && <SpriteInfo
+            {!hostList.hideSpriteInfo && <SpriteInfo
                 direction={selectedSprite.direction}
                 disabled={spriteInfoDisabled}
                 name={selectedSprite.name}
@@ -115,19 +111,16 @@ const SpriteSelectorComponent = function (props) {
 
             <TargetListPanel>
             <SpriteList
-                compact={compact}
-                stageTile={stageTile}
                 editingTarget={editingTarget}
+                hostList={hostList}
                 hoveredTarget={hoveredTarget}
                 items={Object.keys(sprites).map(id => sprites[id])}
                 raised={raised}
-                renameSpriteLabel={renameSpriteLabel}
                 selectedId={selectedId}
                 onDeleteSprite={onDeleteSprite}
                 onDrop={onDrop}
                 onDuplicateSprite={onDuplicateSprite}
                 onExportSprite={onExportSprite}
-                onRenameSprite={onRenameSprite}
                 onSelectSprite={onSelectSprite}
             />
             <ActionMenu
@@ -166,10 +159,8 @@ const SpriteSelectorComponent = function (props) {
 };
 
 SpriteSelectorComponent.propTypes = {
-    compact: PropTypes.bool,
-    stageTile: PropTypes.node,
     editingTarget: PropTypes.string,
-    hideSpriteInfo: PropTypes.bool,
+    hostList: PropTypes.shape({compact: PropTypes.bool, hideSpriteInfo: PropTypes.bool}).isRequired,
     hoveredTarget: PropTypes.shape({
         hoveredSprite: PropTypes.string,
         receivedBlocks: PropTypes.bool
@@ -189,12 +180,10 @@ SpriteSelectorComponent.propTypes = {
     onFileUploadClick: PropTypes.func,
     onNewSpriteClick: PropTypes.func,
     onPaintSpriteClick: PropTypes.func,
-    onRenameSprite: PropTypes.func,
     onSelectSprite: PropTypes.func,
     onSpriteUpload: PropTypes.func,
     onSurpriseSpriteClick: PropTypes.func,
     raised: PropTypes.bool,
-    renameSpriteLabel: PropTypes.string,
     selectedId: PropTypes.string,
     spriteFileInput: PropTypes.func,
     sprites: PropTypes.shape({

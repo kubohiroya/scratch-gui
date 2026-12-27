@@ -72,17 +72,14 @@ const TargetPane = ({
     >
 
         <SpriteSelectorComponent
-            compact={compact}
             editingTarget={editingTarget}
-            hideSpriteInfo={hideSpriteInfo}
+            hostList={{compact, hideSpriteInfo, onRenameSprite, renameSpriteLabel, stageTile: compact ? stageSelector : null}}
             hoveredTarget={hoveredTarget}
             raised={raiseSprites}
-            renameSpriteLabel={renameSpriteLabel}
             selectedId={editingTarget}
             spriteFileInput={fileInputRef}
             sprites={sprites}
             stageSize={stageSize}
-            stageTile={compact ? stageSelector : null}
             onChangeSpriteDirection={onChangeSpriteDirection}
             onChangeSpriteName={onChangeSpriteName}
             onChangeSpriteRotationStyle={onChangeSpriteRotationStyle}
@@ -97,7 +94,6 @@ const TargetPane = ({
             onFileUploadClick={onFileUploadClick}
             onNewSpriteClick={onNewSpriteClick}
             onPaintSpriteClick={onPaintSpriteClick}
-            onRenameSprite={onRenameSprite}
             onSelectSprite={onSelectSprite}
             onSpriteUpload={onSpriteUpload}
             onSurpriseSpriteClick={onSurpriseSpriteClick}
