@@ -147,6 +147,10 @@ class Backpack extends React.Component {
                     username: this.props.username,
                     ...payload
                 });
+                if (this.state.error) {
+                    this.setState({contents: []}, this.getContents);
+                    return;
+                }
                 this.setState({
                     loading: false,
                     contents: [item].concat(this.state.contents)
@@ -181,7 +185,6 @@ class Backpack extends React.Component {
     async handleRename (id) {
         const item = this.findItemById(id);
         // prompt() returns Promise in desktop app
-        // eslint-disable-next-line no-alert
         const newName = await prompt(this.props.intl.formatMessage(messages.rename), item.name);
         if (!newName) {
             return;
@@ -214,8 +217,9 @@ class Backpack extends React.Component {
                     limit: this.state.itemsPerPage
                 })
                     .then(contents => {
+                        const newContents = contents.filter(i => !this.findItemById(i.id));
                         this.setState({
-                            contents: this.state.contents.concat(contents),
+                            contents: this.state.contents.concat(newContents),
                             moreToLoad: contents.length === this.state.itemsPerPage,
                             loading: false
                         });
