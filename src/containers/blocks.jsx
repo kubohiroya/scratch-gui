@@ -46,12 +46,7 @@ import AddonHooks, {getHostIntegration} from '../addons/hooks.js';
 import LoadScratchBlocksHOC from '../lib/tw-load-scratch-blocks-hoc.jsx';
 import {findTopBlock} from '../lib/backpack/code-payload.js';
 import {gentlyRequestPersistentStorage} from '../lib/tw-persistent-storage.js';
-
 import Modal from './modal.jsx';
-
-const wrapBlocks = getHostIntegration()?.createBlocksWrapper?.({
-    ModalComponent: Modal, openHostModal, closeHostModal, onError: error => log.error(error)
-});
 
 // TW: Strings we add to scratch-blocks are localized here
 const messages = defineMessages({
@@ -224,25 +219,7 @@ class Blocks extends React.Component {
             warpTimer: true
         });
 
-        this.spriteCodeWorkspace = getHostIntegration()?.attachSpriteCodeWorkspace?.({
-            vm: this.props.vm,
-            ScratchBlocks: this.ScratchBlocks,
-            workspace: this.workspace,
-            options: workspaceConfig,
-            onError: error => log.error(error)
-        });
-        this.workspaceBlockListener = this.spriteCodeWorkspace?.blockListener || this.props.vm.blockListener;
         this.attachVM();
-        this.scriptTransferBridge = getHostIntegration()?.attachHostScriptTransfer?.({
-            vm: this.props.vm,
-            ScratchBlocks: this.ScratchBlocks,
-            workspace: this.workspace,
-            document,
-            locale: this.props.locale,
-            canUse: () => this.props.isVisible && !this.props.anyModalVisible,
-            onError: error => log.error(error)
-        }, getHostIntegration()?.hostIntegration?.());
-        this.props.onWorkspaceReady?.(this.workspace, this.ScratchBlocks, AddonHooks.startupAwaitedAddonsReady);
         // Only update blocks/vm locale when visible to avoid sizing issues
         // If locale changes while not visible it will get handled in didUpdate
         if (this.props.isVisible) {
@@ -266,7 +243,6 @@ class Blocks extends React.Component {
             this.props.locale !== nextProps.locale ||
             this.props.anyModalVisible !== nextProps.anyModalVisible ||
             this.props.stageSize !== nextProps.stageSize ||
-            this.props.layoutWidth !== nextProps.layoutWidth ||
             this.props.customStageSize !== nextProps.customStageSize
         );
     }
@@ -290,8 +266,6 @@ class Blocks extends React.Component {
             ) {
                 // force workspace to redraw for the new stage size
                 window.dispatchEvent(new Event('resize'));
-            } else if (this.props.isVisible && this.props.layoutWidth !== prevProps.layoutWidth) {
-                this.ScratchBlocks.svgResize(this.workspace);
             }
             return;
         }
@@ -315,10 +289,7 @@ class Blocks extends React.Component {
     }
     componentWillUnmount () {
         this.detachVM();
-        this.spriteCodeWorkspace?.dispose();
-        if (this.scriptTransferBridge) this.scriptTransferBridge.dispose();
         this.unmounted = true;
-        this.props.onWorkspaceWillDispose?.();
         this.workspace.dispose();
         clearTimeout(this.toolboxUpdateTimeout);
 
@@ -383,7 +354,7 @@ class Blocks extends React.Component {
     }
 
     attachVM () {
-        this.workspace.addChangeListener(this.workspaceBlockListener);
+        this.workspace.addChangeListener(this.props.vm.blockListener);
         this.flyoutWorkspace = this.workspace
             .getFlyout()
             .getWorkspace();
@@ -505,14 +476,11 @@ class Blocks extends React.Component {
             this.onWorkspaceMetricsChange();
         }
 
-        this.spriteCodeWorkspace?.beforeReload();
         // Remove and reattach the workspace listener (but allow flyout events)
-        this.workspace.removeChangeListener(this.workspaceBlockListener);
+        this.workspace.removeChangeListener(this.props.vm.blockListener);
         const dom = this.ScratchBlocks.Xml.textToDom(data.xml);
         try {
-            const load = () => this.ScratchBlocks.Xml.clearWorkspaceAndLoadFromXml(dom, this.workspace);
-            if (this.spriteCodeWorkspace) this.spriteCodeWorkspace.load(load);
-            else load();
+            this.ScratchBlocks.Xml.clearWorkspaceAndLoadFromXml(dom, this.workspace);
         } catch (error) {
             // The workspace is likely incomplete. What did update should be
             // functional.
@@ -528,7 +496,7 @@ class Blocks extends React.Component {
             }
             log.error(error);
         }
-        this.workspace.addChangeListener(this.workspaceBlockListener);
+        this.workspace.addChangeListener(this.props.vm.blockListener);
 
         if (this.props.vm.editingTarget && this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id]) {
             const {scrollX, scrollY, scale} = this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id];
@@ -542,7 +510,6 @@ class Blocks extends React.Component {
         // fresh workspace and we don't want any changes made to another sprites
         // workspace to be 'undone' here.
         this.workspace.clearUndo();
-        this.spriteCodeWorkspace?.afterReload();
     }
     handleMonitorsUpdate (monitors) {
         // Update the checkboxes of the relevant monitors.
@@ -711,10 +678,7 @@ class Blocks extends React.Component {
             vm,
             isRtl,
             isVisible,
-            layoutWidth,
             onActivateColorPicker,
-            onWorkspaceReady,
-            onWorkspaceWillDispose,
             onOpenConnectionModal,
             onOpenSoundRecorder,
             onOpenCustomExtensionModal,
@@ -785,12 +749,9 @@ Blocks.propTypes = {
     extensionLibraryVisible: PropTypes.bool,
     isRtl: PropTypes.bool,
     isVisible: PropTypes.bool,
-    layoutWidth: PropTypes.number,
     locale: PropTypes.string.isRequired,
     messages: PropTypes.objectOf(PropTypes.string),
     onActivateColorPicker: PropTypes.func,
-    onWorkspaceReady: PropTypes.func,
-    onWorkspaceWillDispose: PropTypes.func,
     onActivateCustomProcedures: PropTypes.func,
     onOpenConnectionModal: PropTypes.func,
     onOpenSoundRecorder: PropTypes.func,
@@ -888,5 +849,7 @@ export default injectIntl(errorBoundaryHOC('Blocks')(
     connect(
         mapStateToProps,
         mapDispatchToProps
-    )(LoadScratchBlocksHOC(wrapBlocks ? wrapBlocks(Blocks) : Blocks))
+    )(LoadScratchBlocksHOC(getHostIntegration()?.extendBlocks?.(Blocks, {
+        AddonHooks, ModalComponent: Modal, openHostModal, closeHostModal, onError: error => log.error(error)
+    }) || Blocks))
 ));
