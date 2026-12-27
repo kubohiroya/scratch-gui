@@ -7,7 +7,6 @@ import {connect} from 'react-redux';
 import log from '../lib/log';
 import sharedMessages from './shared-messages';
 import {setFileHandle, setProjectError} from '../reducers/tw';
-import {recoverProjectLoad} from './tw-load-project-error';
 import {getShowOpenFilePicker} from './tw-file-system-access';
 
 import {
@@ -338,7 +337,6 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         cancelFileUpload: loadingState => dispatch(onLoadedProject(loadingState, false, false)),
         closeFileMenu: () => dispatch(closeFileMenu()),
         onLoadingFailed: error => {
-            if (recoverProjectLoad(dispatch, error)) return true;
             dispatch(setProjectError(error));
             dispatch(openInvalidProjectModal());
         },
@@ -366,7 +364,8 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         mapStateToProps,
         mapDispatchToProps,
         mergeProps
-    )(getHostIntegration()?.extendFileUploader?.(SBFileUploaderComponent) || SBFileUploaderComponent));
+    )(getHostIntegration()?.extendFileUploader?.(SBFileUploaderComponent, {closeLoadingProject}) ||
+        SBFileUploaderComponent));
 };
 
 export {
