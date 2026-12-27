@@ -1,6 +1,3 @@
-/* The host's wrappers keep upstream's indentation inside them, so that merging upstream stays simple. */
-/* eslint-disable indent, react/jsx-indent, react/jsx-indent-props, react/jsx-closing-tag-location, react/jsx-closing-bracket-location, react/jsx-first-prop-new-line, react/jsx-max-props-per-line, react/jsx-wrap-multilines, max-len */
-import {getHostIntegration} from '../../addons/hooks.js';
 import classNames from 'classnames';
 import omit from 'lodash.omit';
 import PropTypes from 'prop-types';
@@ -35,8 +32,6 @@ import TelemetryModal from '../telemetry-modal/telemetry-modal.jsx';
 import TWUsernameModal from '../../containers/tw-username-modal.jsx';
 import TWSettingsModal from '../../containers/tw-settings-modal.jsx';
 import TWSecurityManager from '../../containers/tw-security-manager.jsx';
-import LazyScratchBlocks from '../../lib/tw-lazy-scratch-blocks';
-import log from '../../lib/log';
 import TWCustomExtensionModal from '../../containers/tw-custom-extension-modal.jsx';
 import TWRestorePointManager from '../../containers/tw-restore-point-manager.jsx';
 import TWFontsModal from '../../containers/tw-fonts-modal.jsx';
@@ -46,8 +41,10 @@ import TWInvalidProjectModal from '../../containers/tw-invalid-project-modal.jsx
 import {STAGE_SIZE_MODES, FIXED_WIDTH, UNCONSTRAINED_NON_STAGE_WIDTH} from '../../lib/layout-constants';
 import {getStageDimensions, getMinWidth, resolveStageSize} from '../../lib/screen-utils';
 import {Theme} from '../../lib/themes';
-import {BLOCKS_TAB_INDEX} from '../../reducers/editor-tab';
 
+import {getHostIntegration} from '../../addons/hooks.js';
+import LazyScratchBlocks from '../../lib/tw-lazy-scratch-blocks';
+import log from '../../lib/log';
 import {isRendererSupported, isBrowserSupported} from '../../lib/tw-environment-support-prober';
 
 import styles from './gui.css';
@@ -55,17 +52,6 @@ import addExtensionIcon from './icon--extensions.svg';
 import codeIcon from '!../../lib/tw-recolor/build!./icon--code.svg';
 import costumesIcon from '!../../lib/tw-recolor/build!./icon--costumes.svg';
 import soundsIcon from '!../../lib/tw-recolor/build!./icon--sounds.svg';
-
-const TWPlusWorkspaceAttachment = getHostIntegration()?.createWorkspaceAttachment?.({LazyScratchBlocks, log}) ||
-    (() => null);
-
-const noLayout = {};
-const EditorLayout = getHostIntegration()?.EditorLayout || (({render}) => render(noLayout));
-const extensionInFileMenu = getHostIntegration()?.extensionInFileMenu === true;
-
-const renderInline = content => content;
-const renderInlinePanel = (index, content) => content;
-const propertiesTabIndex = 3;
 
 const messages = defineMessages({
     addExtension: {
@@ -182,7 +168,6 @@ const GUIComponent = props => {
         return <Box {...componentProps}>{children}</Box>;
     }
 
-    const useExtensionFileMenu = extensionInFileMenu && canManageFiles;
     const tabClassNames = {
         tabs: styles.tabs,
         tab: classNames(tabStyles.reactTabsTab, styles.tab),
@@ -199,12 +184,10 @@ const GUIComponent = props => {
     );
     return (<MediaQuery minWidth={unconstrainedWidth}>{isUnconstrained => {
         const stageSize = resolveStageSize(stageSizeMode, isUnconstrained);
-        const stageDimensions = getStageDimensions(stageSize, customStageSize, false);
 
         const alwaysEnabledModals = (
             <React.Fragment>
                 <TWSecurityManager securityManager={securityManager} />
-                <TWPlusWorkspaceAttachment />
                 <TWRestorePointManager />
                 {usernameModalVisible && <TWUsernameModal />}
                 {settingsModalVisible && <TWSettingsModal />}
@@ -329,7 +312,6 @@ const GUIComponent = props => {
                     showComingSoon={showComingSoon}
                     showOpenFilePicker={showOpenFilePicker}
                     showSaveFilePicker={showSaveFilePicker}
-                    onAddExtension={useExtensionFileMenu ? onExtensionButtonClick : null}
                     onClickAbout={onClickAbout}
                     onClickAccountNav={onClickAccountNav}
                     onClickAddonSettings={onClickAddonSettings}
@@ -347,32 +329,17 @@ const GUIComponent = props => {
                     onToggleLoginOpen={onToggleLoginOpen}
                 />
                 <Box className={styles.bodyWrapper}>
-                    <EditorLayout
-                        activeEditorTab={activeTabIndex}
-                        editorTargetIsStage={targetIsStage}
-                        defaultStageHeight={stageDimensions.height}
-                        defaultStageWidth={Math.max(stageDimensions.width, getMinWidth(stageSize))}
-                        fullscreen={isFullScreen}
-                        horizontalInset={18}
-                        locale={intl.locale}
-                        onActivateEditorTab={onActivateTab}
-                        rtl={isRtl}
-                        stageAspect={customStageSize.width / customStageSize.height}
-                        verticalInset={46}
-                        vm={vm}
-                        // eslint-disable-next-line react/jsx-no-bind
-                        render={layout => (
-                    <Box className={classNames(styles.flexWrapper, layout.bodyClassName)} componentRef={layout.observe} style={layout.bodyStyle}>
-                        <Box className={styles.editorWrapper} style={layout.editorStyle}>
-                            {(layout.renderEditor || renderInline)(<Tabs
+                    <Box className={styles.flexWrapper}>
+                        <Box className={styles.editorWrapper}>
+                            <Tabs
                                 forceRenderTabPanel
                                 className={tabClassNames.tabs}
-                                selectedIndex={activeTabIndex === propertiesTabIndex && !layout.propertiesTab ? BLOCKS_TAB_INDEX : activeTabIndex}
+                                selectedIndex={activeTabIndex}
                                 selectedTabClassName={tabClassNames.tabSelected}
                                 selectedTabPanelClassName={tabClassNames.tabPanelSelected}
                                 onSelect={onActivateTab}
                             >
-                                {(layout.renderEditorTabRow || renderInline)(<TabList className={tabClassNames.tabList}>
+                                <TabList className={tabClassNames.tabList}>
                                     <Tab className={tabClassNames.tab}>
                                         <img
                                             draggable={false}
@@ -420,17 +387,14 @@ const GUIComponent = props => {
                                             id="gui.gui.soundsTab"
                                         />
                                     </Tab>
-                                    {layout.propertiesTab && <Tab className={tabClassNames.tab}>{layout.propertiesTab.title}</Tab>}
-                                </TabList>)}
+                                </TabList>
                                 <TabPanel className={tabClassNames.tabPanel}>
-                                    {(layout.renderEditorPanel || renderInlinePanel)(0, <>
                                     <Box className={styles.blocksWrapper}>
                                         <Blocks
                                             key={`${blocksId}/${theme.id}`}
                                             canUseCloud={canUseCloud}
                                             grow={1}
-                                            isVisible={blocksTabVisible || Boolean(layout.isEditorPanelOpen?.(0))}
-                                            layoutWidth={layout.editorWidth}
+                                            isVisible={blocksTabVisible}
                                             options={{
                                                 media: `${basePath}static/${theme.getBlocksMediaFolder()}/`
                                             }}
@@ -440,7 +404,7 @@ const GUIComponent = props => {
                                             vm={vm}
                                         />
                                     </Box>
-                                    {!useExtensionFileMenu && <Box className={styles.extensionButtonContainer}>
+                                    <Box className={styles.extensionButtonContainer}>
                                         <button
                                             className={styles.extensionButton}
                                             title={intl.formatMessage(messages.addExtension)}
@@ -452,49 +416,41 @@ const GUIComponent = props => {
                                                 src={addExtensionIcon}
                                             />
                                         </button>
-                                    </Box>}
+                                    </Box>
                                     <Box className={styles.watermark}>
                                         <Watermark />
                                     </Box>
-                                    </>)}
                                 </TabPanel>
                                 <TabPanel className={tabClassNames.tabPanel}>
-                                    {(layout.renderEditorPanel || renderInlinePanel)(1, costumesTabVisible || layout.isEditorPanelOpen?.(1) ? <CostumeTab
+                                    {costumesTabVisible ? <CostumeTab
                                         vm={vm}
-                                    /> : null)}
+                                    /> : null}
                                 </TabPanel>
                                 <TabPanel className={tabClassNames.tabPanel}>
-                                    {(layout.renderEditorPanel || renderInlinePanel)(2, soundsTabVisible || layout.isEditorPanelOpen?.(2) ? <SoundTab vm={vm} /> : null)}
+                                    {soundsTabVisible ? <SoundTab vm={vm} /> : null}
                                 </TabPanel>
-                                {layout.propertiesTab && <TabPanel className={tabClassNames.tabPanel}>{layout.propertiesTab.content}</TabPanel>}
-                            </Tabs>)}
+                            </Tabs>
                             {backpackVisible ? (
                                 <Backpack host={backpackHost} />
                             ) : null}
                         </Box>
 
-                        {layout.columnSplitter}
-                        <Box className={classNames(styles.stageAndTargetWrapper, styles[stageSize])} style={layout.stageColumnStyle}>
+                        <Box className={classNames(styles.stageAndTargetWrapper, styles[stageSize])}>
                             <StageWrapper
-                                hostLayout={layout}
                                 isFullScreen={isFullScreen}
                                 isRendererSupported={isRendererSupported()}
                                 isRtl={isRtl}
-                                stageBounds={{aspect: customStageSize.width / customStageSize.height, defaultWidth: stageDimensions.width}}
                                 stageSize={stageSize}
                                 vm={vm}
                             />
-                            {layout.rowSplitter}
-                            <Box className={classNames(styles.targetWrapper, layout.targetClassName)}>
+                            <Box className={styles.targetWrapper}>
                                 <TargetPane
-                                    hideSpriteInfo={Boolean(layout.propertiesTab)}
-                                    renameSpriteLabel={layout.propertiesTab?.renameLabel}
                                     stageSize={stageSize}
                                     vm={vm}
                                 />
                             </Box>
                         </Box>
-                    </Box>)} />
+                    </Box>
                 </Box>
                 <DragLayer />
             </Box>
@@ -624,4 +580,13 @@ const mapStateToProps = state => ({
 
 export default injectIntl(connect(
     mapStateToProps
-)(GUIComponent));
+)(getHostIntegration()?.extendGUI?.(GUIComponent, {
+    host: getHostIntegration(),
+    CostumeTab,
+    SoundTab,
+    LazyScratchBlocks,
+    log,
+    getStageDimensions,
+    getMinWidth,
+    styles
+}) || GUIComponent));
