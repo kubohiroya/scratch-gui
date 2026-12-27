@@ -15,7 +15,6 @@ import {
     projectError
 } from '../reducers/project-state';
 import log from './log';
-import {recoverProjectLoad} from './tw-load-project-error';
 
 /**
  * List of fonts that could be used by security prompts.
@@ -76,7 +75,6 @@ const vmManagerHOC = function (WrappedComponent) {
             return this.props.vm.loadProject(this.props.projectData)
                 .then(() => {
                     this.props.onLoadedProject(this.props.loadingState, this.props.canSave);
-                    getHostIntegration()?.restoreProjectTitle?.(this.props.vm);
                     // Wrap in a setTimeout because skin loading in
                     // the renderer can be async.
                     setTimeout(() => this.props.onSetProjectUnchanged());
@@ -93,7 +91,7 @@ const vmManagerHOC = function (WrappedComponent) {
                     }
                 })
                 .catch(e => {
-                    if (!this.props.onRecoverProjectLoad(e)) this.props.onError(e);
+                    this.props.onError(e);
                 });
         }
         render () {
@@ -106,7 +104,6 @@ const vmManagerHOC = function (WrappedComponent) {
                 isStarted,
                 onError: onErrorProp,
                 onLoadedProject: onLoadedProjectProp,
-                onRecoverProjectLoad,
                 onSetProjectUnchanged,
                 projectData,
                 /* eslint-enable no-unused-vars */
@@ -136,7 +133,6 @@ const vmManagerHOC = function (WrappedComponent) {
         messages: PropTypes.objectOf(PropTypes.string),
         onError: PropTypes.func,
         onLoadedProject: PropTypes.func,
-        onRecoverProjectLoad: PropTypes.func,
         onSetProjectUnchanged: PropTypes.func,
         projectData: PropTypes.oneOfType([PropTypes.object, PropTypes.string]),
         projectId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
@@ -163,7 +159,6 @@ const vmManagerHOC = function (WrappedComponent) {
         onError: error => dispatch(projectError(error)),
         onLoadedProject: (loadingState, canSave) =>
             dispatch(onLoadedProject(loadingState, canSave, true)),
-        onRecoverProjectLoad: error => recoverProjectLoad(dispatch, error),
         onSetProjectUnchanged: () => dispatch(setProjectUnchanged())
     });
 
@@ -176,7 +171,7 @@ const vmManagerHOC = function (WrappedComponent) {
         mapStateToProps,
         mapDispatchToProps,
         mergeProps
-    )(VMManager);
+    )(getHostIntegration()?.extendVMManager?.(VMManager) || VMManager);
 };
 
 export default vmManagerHOC;
