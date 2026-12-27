@@ -17,8 +17,6 @@ import paintIcon from '../action-menu/icon--paint.svg';
 import surpriseIcon from '../action-menu/icon--surprise.svg';
 import searchIcon from '../action-menu/icon--search.svg';
 
-const BackdropTile = getHostIntegration()?.BackdropTile;
-
 const messages = defineMessages({
     addBackdropFromLibrary: {
         id: 'gui.spriteSelector.addBackdropFromLibrary',
@@ -44,9 +42,7 @@ const messages = defineMessages({
 
 const StageSelector = props => {
     const {
-        stageMenu,
         backdropCount,
-        compact,
         containerRef,
         dragOver,
         fileInputRef,
@@ -65,25 +61,7 @@ const StageSelector = props => {
         onEmptyBackdropClick,
         ...componentProps
     } = props;
-    if (compact && BackdropTile) {
-        const tile = <BackdropTile
-            containerRef={containerRef}
-            highlighted={raised || dragOver || receivedBlocks}
-            label={<FormattedMessage
-                defaultMessage="Backdrops"
-                description="Label for the backdrops in the stage selector"
-                id="gui.stageSelector.backdrops"
-            />}
-            selected={selected}
-            url={url}
-            onClick={onClick}
-            onMouseEnter={onMouseEnter}
-            onMouseLeave={onMouseLeave}
-        />;
-        const menuComponents = {ContextMenuTrigger, ContextMenu, MenuItem, contextMenuPrimitives};
-        return stageMenu?.wrapBackdropTile?.(tile, menuComponents) ?? tile;
-    }
-    const content = (
+    return (
         <Box
             className={classNames(styles.stageSelector, {
                 [styles.isSelected]: selected,
@@ -124,7 +102,6 @@ const StageSelector = props => {
                 className={styles.addButton}
                 img={backdropIcon}
                 moreButtons={[
-                    ...(stageMenu?.backdropButtons?.(fileUploadIcon) || []),
                     {
                         title: intl.formatMessage(messages.addBackdropFromFile),
                         img: fileUploadIcon,
@@ -154,12 +131,9 @@ const StageSelector = props => {
             />
         </Box>
     );
-    return stageMenu?.wrap?.(content, {ContextMenuTrigger, ContextMenu, MenuItem}) ?? content;
 };
 
 StageSelector.propTypes = {
-    compact: PropTypes.bool,
-    stageMenu: PropTypes.shape({backdropButtons: PropTypes.func, wrap: PropTypes.func, wrapBackdropTile: PropTypes.func}),
     backdropCount: PropTypes.number.isRequired,
     containerRef: PropTypes.func,
     dragOver: PropTypes.bool,
@@ -179,4 +153,6 @@ StageSelector.propTypes = {
     url: PropTypes.string
 };
 
-export default injectIntl(StageSelector);
+export default injectIntl(getHostIntegration()?.extendStageSelector?.(StageSelector, {
+    host: getHostIntegration(), ContextMenuTrigger, ContextMenu, MenuItem, contextMenuPrimitives
+}) || StageSelector);
