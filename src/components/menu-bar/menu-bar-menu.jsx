@@ -5,7 +5,6 @@ import Menu from '../../containers/menu.jsx';
 const MenuBarMenu = ({
     children,
     className,
-    items,
     open,
     place = 'right'
 }) => (
@@ -14,7 +13,7 @@ const MenuBarMenu = ({
             open={open}
             place={place}
         >
-            {items || children}
+            {children}
         </Menu>
     </div>
 );
@@ -22,8 +21,6 @@ const MenuBarMenu = ({
 MenuBarMenu.propTypes = {
     children: PropTypes.node,
     className: PropTypes.string,
-    // Shown in place of the children
-    items: PropTypes.node,
     open: PropTypes.bool,
     place: PropTypes.oneOf(['left', 'right'])
 };

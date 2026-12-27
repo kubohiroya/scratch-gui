@@ -11,13 +11,12 @@ import styles from './save-status.css';
 const TWSaveStatus = ({
     alertsList,
     fileHandle,
-    hideShortcut,
     projectChanged,
     showSaveFilePicker
 }) => (
     filterInlineAlerts(alertsList).length > 0 ? (
         <InlineMessages />
-    ) : projectChanged && !hideShortcut && (
+    ) : projectChanged && (
         <SB3Downloader
             showSaveFilePicker={showSaveFilePicker}
         >
@@ -52,7 +51,6 @@ TWSaveStatus.propTypes = {
     fileHandle: PropTypes.shape({
         name: PropTypes.string
     }),
-    hideShortcut: PropTypes.bool,
     projectChanged: PropTypes.bool,
     showSaveFilePicker: PropTypes.func
 };
