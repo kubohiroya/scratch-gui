@@ -6,6 +6,7 @@ import PaintEditor from '../lib/tw-scratch-paint';
 import {inlineSvgFonts, sanitizeSvg} from '@turbowarp/scratch-svg-renderer';
 import ErrorBoundaryHOC from '../lib/error-boundary-hoc.jsx';
 import {openFontsModal} from '../reducers/modals';
+import {getHostIntegration} from '../addons/hooks.js';
 
 import {connect} from 'react-redux';
 import {Theme} from '../lib/themes/index.js';
@@ -22,11 +23,14 @@ class PaintEditorWrapper extends React.Component {
         this.state = {
             fonts: this.props.vm.runtime.fontManager.getFonts()
         };
+        this.edits = getHostIntegration()?.createAssetEditSession?.('costume');
+        this.edits?.select(props.vm, props.selectedCostumeIndex);
     }
     componentDidMount () {
         this.props.vm.runtime.fontManager.on('change', this.handleUpdateFonts);
     }
     shouldComponentUpdate (nextProps, nextState) {
+        this.edits?.select(nextProps.vm, nextProps.selectedCostumeIndex);
         return this.props.imageId !== nextProps.imageId ||
             this.props.rtl !== nextProps.rtl ||
             this.props.name !== nextProps.name ||
@@ -35,6 +39,7 @@ class PaintEditorWrapper extends React.Component {
             this.state.fonts !== nextState.fonts;
     }
     componentWillUnmount () {
+        this.edits?.close();
         this.props.vm.runtime.fontManager.off('change', this.handleUpdateFonts);
     }
     handleUpdateFonts () {
@@ -79,6 +84,9 @@ class PaintEditorWrapper extends React.Component {
                 onUpdateImage={this.handleUpdateImage}
                 onUpdateName={this.handleUpdateName}
                 fontInlineFn={this.fontInlineFn}
+                toolbarStart={getHostIntegration()?.renderPaintToolbar?.({onManageFonts: this.props.onManageFonts})}
+                beginImageConversion={this.edits?.begin}
+                cancelImageConversion={this.edits?.cancelPending}
                 theme={this.props.theme.isDark() ? 'dark' : 'light'}
                 customFonts={this.state.fonts}
                 width={this.props.customStageSize.width}

@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import VM from 'scratch-vm';
 import {connect} from 'react-redux';
+import {getHostIntegration} from '../addons/hooks.js';
 import {encodeAndAddSoundToVM} from '../lib/audio/audio-util.js';
 
 import RecordModalComponent from '../components/record-modal/record-modal.jsx';
@@ -40,6 +41,7 @@ class RecordModal extends React.Component {
         };
     }
     handleRecord () {
+        this.recordingTarget = getHostIntegration()?.captureRecordingTarget?.(this.props.vm);
         this.setState({recording: true});
     }
     handleStopRecording (samples, sampleRate, levels, trimStart, trimEnd) {
@@ -73,10 +75,12 @@ class RecordModal extends React.Component {
             const clippedSamples = this.state.samples.slice(startIndex, endIndex);
 
             encodeAndAddSoundToVM(this.props.vm, clippedSamples, this.state.sampleRate, 'recording1',
-                () => {
+                targetId => {
                     this.props.onClose();
+                    // The recording went to the sprite it was started for, which may not be the one shown now.
+                    if (this.recordingTarget && (!targetId || targetId !== this.props.vm.editingTarget?.id)) return;
                     this.props.onNewSound();
-                });
+                }, this.recordingTarget);
         });
     }
     handleCancel () {
