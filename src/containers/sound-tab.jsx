@@ -3,6 +3,7 @@ import React from 'react';
 import bindAll from 'lodash.bindall';
 import {defineMessages, intlShape, injectIntl} from 'react-intl';
 import VM from 'scratch-vm';
+import {getHostIntegration} from '../addons/hooks.js';
 
 import AssetPanel from '../components/asset-panel/asset-panel.jsx';
 import soundIcon from '../components/asset-panel/icon--sound.svg';
@@ -56,11 +57,7 @@ class SoundTab extends React.Component {
             'handleDrop',
             'setFileInput'
         ]);
-        this.state = {selectedSoundIndex: this.restoreAssetSelection(props)};
-    }
-
-    componentDidMount () {
-        this.rememberAssetSelection();
+        this.state = {selectedSoundIndex: 0};
     }
 
     componentWillReceiveProps (nextProps) {
@@ -76,32 +73,10 @@ class SoundTab extends React.Component {
         }
 
         // If switching editing targets, reset the sound index
-        if (this.props.editingTarget !== editingTarget ||
-            (nextProps.assetSelection && this.props.assetSelection !== nextProps.assetSelection)) {
-            this.setState({selectedSoundIndex: this.restoreAssetSelection(nextProps)});
+        if (this.props.editingTarget !== editingTarget) {
+            this.setState({selectedSoundIndex: 0});
         } else if (this.state.selectedSoundIndex > target.sounds.length - 1) {
             this.setState({selectedSoundIndex: Math.max(target.sounds.length - 1, 0)});
-        }
-    }
-
-    componentDidUpdate () {
-        this.rememberAssetSelection();
-    }
-
-    restoreAssetSelection (props) {
-        if (!props.assetSelection) return 0;
-        const target = props.vm.editingTarget;
-        return (target && props.assetSelection.restore(target, target.getSounds())) ?? 0;
-    }
-
-    rememberAssetSelection () {
-        const {assetSelection, vm} = this.props;
-        if (!assetSelection) return;
-        const target = vm.editingTarget;
-        if (target) {
-            assetSelection.remember(
-                target, target.getSounds()[this.state.selectedSoundIndex], this.handleSelectSound
-            );
         }
     }
 
@@ -313,11 +288,7 @@ class SoundTab extends React.Component {
 }
 
 SoundTab.propTypes = {
-    assetSelection: PropTypes.shape({
-        restore: PropTypes.func.isRequired,
-        remember: PropTypes.func.isRequired,
-        renderPanel: PropTypes.func
-    }),
+    assetSelection: PropTypes.shape({}),
     dispatchUpdateRestore: PropTypes.func,
     editingTarget: PropTypes.string,
     intl: intlShape,
@@ -377,5 +348,5 @@ export default errorBoundaryHOC('Sound Tab')(
     injectIntl(connect(
         mapStateToProps,
         mapDispatchToProps
-    )(SoundTab))
+    )(getHostIntegration()?.extendAssetTab?.(SoundTab, 'sound') || SoundTab))
 );
