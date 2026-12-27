@@ -20,7 +20,6 @@ import {
 
 import {setHighQualityPenState} from '../reducers/tw';
 
-const attachStageInput = getHostIntegration()?.attachStageInput;
 const colorPickerRadius = 20;
 const dragThreshold = 3; // Same as the block drag threshold
 
@@ -91,16 +90,12 @@ class Stage extends React.Component {
     componentDidMount () {
         this.attachRectEvents();
         this.attachMouseEvents(this.canvas);
-        this.setInputDocument(this.props.stageInputDocument);
         this.updateRect();
         this.renderer.resize(this.rect.width, this.rect.height);
         this.props.vm.runtime.addListener('QUESTION', this.questionListener);
     }
     shouldComponentUpdate (nextProps, nextState) {
         return this.props.stageSize !== nextProps.stageSize ||
-            this.props.stageDisplayWidth !== nextProps.stageDisplayWidth ||
-            this.props.stageInputDocument !== nextProps.stageInputDocument ||
-            this.props.refreshInputBounds !== nextProps.refreshInputBounds ||
             this.props.isColorPicking !== nextProps.isColorPicking ||
             this.state.colorInfo !== nextState.colorInfo ||
             this.props.isFullScreen !== nextProps.isFullScreen ||
@@ -112,10 +107,6 @@ class Stage extends React.Component {
             this.props.customStageSize !== nextProps.customStageSize;
     }
     componentDidUpdate (prevProps) {
-        if (prevProps.stageInputDocument !== this.props.stageInputDocument) {
-            this.detachInputDocument?.();
-            this.setInputDocument(this.props.stageInputDocument);
-        }
         if (this.props.isColorPicking && !prevProps.isColorPicking) {
             this.startColorPickingLoop();
         } else if (!this.props.isColorPicking && prevProps.isColorPicking) {
@@ -126,7 +117,6 @@ class Stage extends React.Component {
     }
     componentWillUnmount () {
         this.detachMouseEvents(this.canvas);
-        this.detachInputDocument?.();
         this.detachRectEvents();
         this.stopColorPickingLoop();
         this.props.vm.runtime.removeListener('QUESTION', this.questionListener);
@@ -171,25 +161,6 @@ class Stage extends React.Component {
         canvas.removeEventListener('wheel', this.onWheel);
         canvas.removeEventListener('contextmenu', this.onContextMenu);
     }
-    setInputDocument (external) {
-        this.detachInputDocument = null;
-        if (external && attachStageInput) {
-            this.detachInputDocument = attachStageInput({
-                document: external,
-                canvas: this.canvas,
-                onMove: this.onMouseMove,
-                onUp: this.onMouseUp,
-                postIO: (device, data) => this.props.vm.postIOData(device, data),
-                releasePointer: () => {
-                    if (!this.state.mouseDown) return false;
-                    this.cancelMouseDownTimeout();
-                    if (this.state.isDragging) this.onStopDrag(-1, -1);
-                    this.setState({mouseDown: false, mouseDownPosition: null});
-                    return true;
-                }
-            });
-        }
-    }
     attachRectEvents () {
         window.addEventListener('resize', this.updateRect);
         window.addEventListener('scroll', this.updateRect);
@@ -200,13 +171,6 @@ class Stage extends React.Component {
     }
     updateRect () {
         this.rect = this.canvas.getBoundingClientRect();
-    }
-    refreshInputRect (e) {
-        // While the stage is in another window, that window's events move the pointer instead.
-        if (this.detachInputDocument && e.currentTarget === document) return false;
-        if (!this.props.refreshInputBounds) return true;
-        this.updateRect();
-        return this.rect.width > 0 && this.rect.height > 0;
     }
     getScratchCoords (x, y) {
         const nativeSize = this.renderer.getNativeSize();
@@ -227,7 +191,6 @@ class Stage extends React.Component {
         if (this.props.disableEditingTargetChange) {
             return;
         }
-        if (getHostIntegration()?.canSelectStageSprite?.(this.props.vm) === false) return;
         const {x, y} = getEventXY(e);
         // Set editing target from cursor position, if clicking on a sprite.
         const mousePosition = [x - this.rect.left, y - this.rect.top];
@@ -238,7 +201,6 @@ class Stage extends React.Component {
         this.props.vm.setEditingTarget(targetId);
     }
     onMouseMove (e) {
-        if (!this.refreshInputRect(e)) return;
         const {x, y} = getEventXY(e);
         const mousePosition = [x - this.rect.left, y - this.rect.top];
 
@@ -281,7 +243,6 @@ class Stage extends React.Component {
         this.props.vm.postIOData('mouse', coordinates);
     }
     onMouseUp (e) {
-        if (!this.refreshInputRect(e)) return;
         const {x, y} = getEventXY(e);
         const mousePosition = [x - this.rect.left, y - this.rect.top];
         this.cancelMouseDownTimeout();
@@ -414,7 +375,6 @@ class Stage extends React.Component {
     }
     onStartDrag (x, y) {
         if (this.state.dragId) return;
-        if (getHostIntegration()?.canStartSpriteDrag?.(this.props.vm) === false) return;
         const drawableId = this.renderer.pick(x, y);
         if (drawableId === -1) return;
         const targetId = this.props.vm.getTargetIdForDrawableId(drawableId);
@@ -485,8 +445,6 @@ class Stage extends React.Component {
             vm, // eslint-disable-line no-unused-vars
             onActivateColorPicker, // eslint-disable-line no-unused-vars
             disableEditingTargetChange, // eslint-disable-line no-unused-vars
-            refreshInputBounds, // eslint-disable-line no-unused-vars
-            stageInputDocument, // eslint-disable-line no-unused-vars
             ...props
         } = this.props;
         return (
@@ -522,9 +480,6 @@ Stage.propTypes = {
     micIndicator: PropTypes.bool,
     onActivateColorPicker: PropTypes.func,
     onDeactivateColorPicker: PropTypes.func,
-    stageDisplayWidth: PropTypes.number,
-    refreshInputBounds: PropTypes.bool,
-    stageInputDocument: PropTypes.object, // eslint-disable-line react/forbid-prop-types
     stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired,
     useEditorDragStyle: PropTypes.bool,
     vm: PropTypes.instanceOf(VM).isRequired
@@ -564,4 +519,4 @@ const mapDispatchToProps = dispatch => ({
 export default connect(
     mapStateToProps,
     mapDispatchToProps
-)(Stage);
+)(getHostIntegration()?.extendStage?.(Stage) || Stage);
