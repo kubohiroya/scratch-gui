@@ -1,36 +1,24 @@
 import React from 'react';
-import PropTypes from 'prop-types';
+import {getHostIntegration} from '../../addons/hooks.js';
 
 import Box from '../box/box.jsx';
-import SortableSelector, {Selector} from './selector.jsx';
+import Selector from './selector.jsx';
 import styles from './asset-panel.css';
 
-const renderNativeSelector = (Component, props) => <Component {...props} />;
-
-const renderPanel = ({children, ...props}, {
-    panelAttributes, detailAttributes, renderSelector = renderNativeSelector
-} = {}) => (
-    <Box
-        className={styles.wrapper}
-        {...panelAttributes}
-    >
-        {renderSelector(SortableSelector, {className: styles.selector, ...props})}
-        <Box
-            className={styles.detailArea}
-            {...detailAttributes}
-        >
-            {children}
+const AssetPanel = props => (
+    <Box className={styles.wrapper}>
+        <Selector
+            className={styles.selector}
+            {...props}
+        />
+        <Box className={styles.detailArea}>
+            {props.children}
         </Box>
     </Box>
 );
 
-const AssetPanel = ({assetSelection, ...props}) =>
-    assetSelection?.renderPanel?.(renderPanel, Selector, props) ?? renderPanel(props);
-
 AssetPanel.propTypes = {
-    ...Selector.propTypes,
-    assetSelection: PropTypes.shape({renderPanel: PropTypes.func}),
-    children: PropTypes.node
+    ...Selector.propTypes
 };
 
-export default AssetPanel;
+export default getHostIntegration()?.extendAssetPanel?.(AssetPanel) || AssetPanel;

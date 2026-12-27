@@ -7,20 +7,17 @@ import ActionMenu from '../action-menu/action-menu.jsx';
 import SortableAsset from './sortable-asset.jsx';
 import SortableHOC from '../../lib/sortable-hoc.jsx';
 import DragConstants from '../../lib/drag-constants';
+import {getHostIntegration} from '../../addons/hooks.js';
 
 import styles from './selector.css';
 
-export const Selector = props => {
+const Selector = props => {
     const {
         buttons,
         containerRef,
         dragType,
         isRtl,
         items,
-        listActions: ListActions,
-        listRef,
-        wrapperAttributes,
-        onListScroll,
         selectedItemIndex,
         draggingIndex,
         draggingType,
@@ -57,13 +54,8 @@ export const Selector = props => {
         <Box
             className={styles.wrapper}
             componentRef={containerRef}
-            {...wrapperAttributes}
         >
-            <Box
-                className={styles.listArea}
-                componentRef={listRef}
-                onScroll={onListScroll}
-            >
+            <Box className={styles.listArea}>
                 {items.map((item, index) => (
                     <SortableAsset
                         id={item.name}
@@ -94,15 +86,12 @@ export const Selector = props => {
                     </SortableAsset>
                 ))}
             </Box>
-            {ListActions ? <ListActions buttons={buttons}>{newButtonSection}</ListActions> : newButtonSection}
+            {newButtonSection}
         </Box>
     );
 };
 
 Selector.propTypes = {
-    listRef: PropTypes.func,
-    onListScroll: PropTypes.func,
-    wrapperAttributes: PropTypes.objectOf(PropTypes.string),
     buttons: PropTypes.arrayOf(PropTypes.shape({
         title: PropTypes.string.isRequired,
         img: PropTypes.string.isRequired,
@@ -113,7 +102,6 @@ Selector.propTypes = {
     draggingIndex: PropTypes.number,
     draggingType: PropTypes.oneOf(Object.keys(DragConstants)),
     isRtl: PropTypes.bool,
-    listActions: PropTypes.elementType,
     items: PropTypes.arrayOf(PropTypes.shape({
         url: PropTypes.string,
         name: PropTypes.any // modified by folders addon
@@ -128,4 +116,4 @@ Selector.propTypes = {
     selectedItemIndex: PropTypes.number.isRequired
 };
 
-export default SortableHOC(Selector);
+export default SortableHOC(getHostIntegration()?.extendAssetSelector?.(Selector) || Selector);
