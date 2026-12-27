@@ -1,3 +1,5 @@
+/* The host's wrappers keep upstream's indentation inside them, so that merging upstream stays simple. */
+/* eslint-disable indent, react/jsx-indent, react/jsx-indent-props, react/jsx-closing-tag-location, react/jsx-closing-bracket-location, react/jsx-first-prop-new-line, react/jsx-max-props-per-line, react/jsx-wrap-multilines, max-len */
 import {getHostIntegration} from '../../addons/hooks.js';
 import classNames from 'classnames';
 import omit from 'lodash.omit';
@@ -33,7 +35,6 @@ import TelemetryModal from '../telemetry-modal/telemetry-modal.jsx';
 import TWUsernameModal from '../../containers/tw-username-modal.jsx';
 import TWSettingsModal from '../../containers/tw-settings-modal.jsx';
 import TWSecurityManager from '../../containers/tw-security-manager.jsx';
-
 import LazyScratchBlocks from '../../lib/tw-lazy-scratch-blocks';
 import log from '../../lib/log';
 import TWCustomExtensionModal from '../../containers/tw-custom-extension-modal.jsx';
@@ -361,169 +362,144 @@ const GUIComponent = props => {
                         vm={vm}
                         // eslint-disable-next-line react/jsx-no-bind
                         render={layout => (
-                            <Box
-                                className={classNames(styles.flexWrapper, layout.bodyClassName)}
-                                componentRef={layout.observe}
-                                style={layout.bodyStyle}
+                    <Box className={classNames(styles.flexWrapper, layout.bodyClassName)} componentRef={layout.observe} style={layout.bodyStyle}>
+                        <Box className={styles.editorWrapper} style={layout.editorStyle}>
+                            {(layout.renderEditor || renderInline)(<Tabs
+                                forceRenderTabPanel
+                                className={tabClassNames.tabs}
+                                selectedIndex={activeTabIndex === propertiesTabIndex && !layout.propertiesTab ? BLOCKS_TAB_INDEX : activeTabIndex}
+                                selectedTabClassName={tabClassNames.tabSelected}
+                                selectedTabPanelClassName={tabClassNames.tabPanelSelected}
+                                onSelect={onActivateTab}
                             >
-                                <Box
-                                    className={styles.editorWrapper}
-                                    style={layout.editorStyle}
-                                >
-                                    {(layout.renderEditor || renderInline)(<Tabs
-                                        forceRenderTabPanel
-                                        className={tabClassNames.tabs}
-                                        selectedIndex={
-                                            activeTabIndex === propertiesTabIndex && !layout.propertiesTab ?
-                                                BLOCKS_TAB_INDEX : activeTabIndex
-                                        }
-                                        selectedTabClassName={tabClassNames.tabSelected}
-                                        selectedTabPanelClassName={tabClassNames.tabPanelSelected}
-                                        onSelect={onActivateTab}
+                                {(layout.renderEditorTabRow || renderInline)(<TabList className={tabClassNames.tabList}>
+                                    <Tab className={tabClassNames.tab}>
+                                        <img
+                                            draggable={false}
+                                            src={codeIcon()}
+                                        />
+                                        <FormattedMessage
+                                            defaultMessage="Code"
+                                            description="Button to get to the code panel"
+                                            id="gui.gui.codeTab"
+                                        />
+                                    </Tab>
+                                    <Tab
+                                        className={tabClassNames.tab}
+                                        onClick={onActivateCostumesTab}
                                     >
-                                        {(layout.renderEditorTabRow || renderInline)(
-                                            <TabList className={tabClassNames.tabList}>
-                                                <Tab className={tabClassNames.tab}>
-                                                    <img
-                                                        draggable={false}
-                                                        src={codeIcon()}
-                                                    />
-                                                    <FormattedMessage
-                                                        defaultMessage="Code"
-                                                        description="Button to get to the code panel"
-                                                        id="gui.gui.codeTab"
-                                                    />
-                                                </Tab>
-                                                <Tab
-                                                    className={tabClassNames.tab}
-                                                    onClick={onActivateCostumesTab}
-                                                >
-                                                    <img
-                                                        draggable={false}
-                                                        src={costumesIcon()}
-                                                    />
-                                                    {targetIsStage ? (
-                                                        <FormattedMessage
-                                                            defaultMessage="Backdrops"
-                                                            description="Button to get to the backdrops panel"
-                                                            id="gui.gui.backdropsTab"
-                                                        />
-                                                    ) : (
-                                                        <FormattedMessage
-                                                            defaultMessage="Costumes"
-                                                            description="Button to get to the costumes panel"
-                                                            id="gui.gui.costumesTab"
-                                                        />
-                                                    )}
-                                                </Tab>
-                                                <Tab
-                                                    className={tabClassNames.tab}
-                                                    onClick={onActivateSoundsTab}
-                                                >
-                                                    <img
-                                                        draggable={false}
-                                                        src={soundsIcon()}
-                                                    />
-                                                    <FormattedMessage
-                                                        defaultMessage="Sounds"
-                                                        description="Button to get to the sounds panel"
-                                                        id="gui.gui.soundsTab"
-                                                    />
-                                                </Tab>
-                                                {layout.propertiesTab && <Tab className={tabClassNames.tab}>
-                                                    {layout.propertiesTab.title}
-                                                </Tab>}
-                                            </TabList>
+                                        <img
+                                            draggable={false}
+                                            src={costumesIcon()}
+                                        />
+                                        {targetIsStage ? (
+                                            <FormattedMessage
+                                                defaultMessage="Backdrops"
+                                                description="Button to get to the backdrops panel"
+                                                id="gui.gui.backdropsTab"
+                                            />
+                                        ) : (
+                                            <FormattedMessage
+                                                defaultMessage="Costumes"
+                                                description="Button to get to the costumes panel"
+                                                id="gui.gui.costumesTab"
+                                            />
                                         )}
-                                        <TabPanel className={tabClassNames.tabPanel}>
-                                            {(layout.renderEditorPanel || renderInlinePanel)(0, <>
-                                                <Box className={styles.blocksWrapper}>
-                                                    <Blocks
-                                                        key={`${blocksId}/${theme.id}`}
-                                                        canUseCloud={canUseCloud}
-                                                        grow={1}
-                                                        isVisible={blocksTabVisible || Boolean(layout.isEditorPanelOpen?.(0))}
-                                                        layoutWidth={layout.editorWidth}
-                                                        options={{
-                                                            media: `${basePath}static/${theme.getBlocksMediaFolder()}/`
-                                                        }}
-                                                        stageSize={stageSize}
-                                                        onOpenCustomExtensionModal={onOpenCustomExtensionModal}
-                                                        theme={theme}
-                                                        vm={vm}
-                                                    />
-                                                </Box>
-                                                {!useExtensionFileMenu && <Box
-                                                    className={styles.extensionButtonContainer}
-                                                >
-                                                    <button
-                                                        className={styles.extensionButton}
-                                                        title={intl.formatMessage(messages.addExtension)}
-                                                        onClick={onExtensionButtonClick}
-                                                    >
-                                                        <img
-                                                            className={styles.extensionButtonIcon}
-                                                            draggable={false}
-                                                            src={addExtensionIcon}
-                                                        />
-                                                    </button>
-                                                </Box>}
-                                                <Box className={styles.watermark}>
-                                                    <Watermark />
-                                                </Box>
-                                            </>)}
-                                        </TabPanel>
-                                        <TabPanel className={tabClassNames.tabPanel}>
-                                            {(layout.renderEditorPanel || renderInlinePanel)(1,
-                                                (costumesTabVisible || layout.isEditorPanelOpen?.(1)) ? <CostumeTab vm={vm} /> : null
-                                            )}
-                                        </TabPanel>
-                                        <TabPanel className={tabClassNames.tabPanel}>
-                                            {(layout.renderEditorPanel || renderInlinePanel)(2,
-                                                (soundsTabVisible || layout.isEditorPanelOpen?.(2)) ? <SoundTab vm={vm} /> : null
-                                            )}
-                                        </TabPanel>
-                                        {layout.propertiesTab && <TabPanel className={tabClassNames.tabPanel}>
-                                            {layout.propertiesTab.content}
-                                        </TabPanel>}
-                                    </Tabs>)}
-                                    {backpackVisible ? (
-                                        <Backpack host={backpackHost} />
-                                    ) : null}
-                                </Box>
-
-                                {layout.columnSplitter}
-                                <Box
-                                    className={classNames(styles.stageAndTargetWrapper, styles[stageSize])}
-                                    style={layout.stageColumnStyle}
-                                >
-                                    <StageWrapper
-                                        className={layout.stageClassName}
-                                        isFullScreen={isFullScreen}
-                                        isRendererSupported={isRendererSupported()}
-                                        isRtl={isRtl}
-                                        stageAspect={customStageSize.width / customStageSize.height}
-                                        stageDefaultWidth={stageDimensions.width}
-                                        stageDisplayWidth={layout.stageDisplayWidth}
-                                        stagePanel={StagePanel}
-                                        stageSize={stageSize}
-                                        stageTools={layout.stageTools}
-                                        onStagePreset={layout.handleStagePreset}
-                                        vm={vm}
-                                    />
-                                    {layout.rowSplitter}
-                                    <Box className={classNames(styles.targetWrapper, layout.targetClassName)}>
-                                        <TargetPane
-                                            hideSpriteInfo={Boolean(layout.propertiesTab)}
-                                            renameSpriteLabel={layout.propertiesTab?.renameLabel}
+                                    </Tab>
+                                    <Tab
+                                        className={tabClassNames.tab}
+                                        onClick={onActivateSoundsTab}
+                                    >
+                                        <img
+                                            draggable={false}
+                                            src={soundsIcon()}
+                                        />
+                                        <FormattedMessage
+                                            defaultMessage="Sounds"
+                                            description="Button to get to the sounds panel"
+                                            id="gui.gui.soundsTab"
+                                        />
+                                    </Tab>
+                                    {layout.propertiesTab && <Tab className={tabClassNames.tab}>{layout.propertiesTab.title}</Tab>}
+                                </TabList>)}
+                                <TabPanel className={tabClassNames.tabPanel}>
+                                    {(layout.renderEditorPanel || renderInlinePanel)(0, <>
+                                    <Box className={styles.blocksWrapper}>
+                                        <Blocks
+                                            key={`${blocksId}/${theme.id}`}
+                                            canUseCloud={canUseCloud}
+                                            grow={1}
+                                            isVisible={blocksTabVisible || Boolean(layout.isEditorPanelOpen?.(0))}
+                                            layoutWidth={layout.editorWidth}
+                                            options={{
+                                                media: `${basePath}static/${theme.getBlocksMediaFolder()}/`
+                                            }}
                                             stageSize={stageSize}
+                                            onOpenCustomExtensionModal={onOpenCustomExtensionModal}
+                                            theme={theme}
                                             vm={vm}
                                         />
                                     </Box>
-                                </Box>
+                                    {!useExtensionFileMenu && <Box className={styles.extensionButtonContainer}>
+                                        <button
+                                            className={styles.extensionButton}
+                                            title={intl.formatMessage(messages.addExtension)}
+                                            onClick={onExtensionButtonClick}
+                                        >
+                                            <img
+                                                className={styles.extensionButtonIcon}
+                                                draggable={false}
+                                                src={addExtensionIcon}
+                                            />
+                                        </button>
+                                    </Box>}
+                                    <Box className={styles.watermark}>
+                                        <Watermark />
+                                    </Box>
+                                    </>)}
+                                </TabPanel>
+                                <TabPanel className={tabClassNames.tabPanel}>
+                                    {(layout.renderEditorPanel || renderInlinePanel)(1, costumesTabVisible || layout.isEditorPanelOpen?.(1) ? <CostumeTab
+                                        vm={vm}
+                                    /> : null)}
+                                </TabPanel>
+                                <TabPanel className={tabClassNames.tabPanel}>
+                                    {(layout.renderEditorPanel || renderInlinePanel)(2, soundsTabVisible || layout.isEditorPanelOpen?.(2) ? <SoundTab vm={vm} /> : null)}
+                                </TabPanel>
+                                {layout.propertiesTab && <TabPanel className={tabClassNames.tabPanel}>{layout.propertiesTab.content}</TabPanel>}
+                            </Tabs>)}
+                            {backpackVisible ? (
+                                <Backpack host={backpackHost} />
+                            ) : null}
+                        </Box>
+
+                        {layout.columnSplitter}
+                        <Box className={classNames(styles.stageAndTargetWrapper, styles[stageSize])} style={layout.stageColumnStyle}>
+                            <StageWrapper
+                                className={layout.stageClassName}
+                                isFullScreen={isFullScreen}
+                                isRendererSupported={isRendererSupported()}
+                                isRtl={isRtl}
+                                stageAspect={customStageSize.width / customStageSize.height}
+                                stageDefaultWidth={stageDimensions.width}
+                                stageDisplayWidth={layout.stageDisplayWidth}
+                                stagePanel={StagePanel}
+                                stageSize={stageSize}
+                                stageTools={layout.stageTools}
+                                onStagePreset={layout.handleStagePreset}
+                                vm={vm}
+                            />
+                            {layout.rowSplitter}
+                            <Box className={classNames(styles.targetWrapper, layout.targetClassName)}>
+                                <TargetPane
+                                    hideSpriteInfo={Boolean(layout.propertiesTab)}
+                                    renameSpriteLabel={layout.propertiesTab?.renameLabel}
+                                    stageSize={stageSize}
+                                    vm={vm}
+                                />
                             </Box>
-                        )}
-                    />
+                        </Box>
+                    </Box>)} />
                 </Box>
                 <DragLayer />
             </Box>

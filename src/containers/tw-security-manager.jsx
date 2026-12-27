@@ -184,15 +184,16 @@ class TWSecurityManagerComponent extends React.Component {
     }
 
     componentDidMount () {
-        const {vm, securityManager, locale} = this.props;
-        this.mountedVM = vm;
-        const vmSecurityManager = vm.extensionManager.securityManager;
+        const vmSecurityManager = this.props.vm.extensionManager.securityManager;
+        const propsSecurityManager = this.props.securityManager;
         for (const method of SECURITY_MANAGER_METHODS) {
-            vmSecurityManager[method] = securityManager[method] || this[method];
+            vmSecurityManager[method] = propsSecurityManager[method] || this[method];
         }
+        const vm = this.props.vm;
+        this.mountedVM = vm;
         this.disposeHost = getHostIntegration()?.installSecurityHost?.(vm, {
-            securityManager,
-            locale,
+            securityManager: propsSecurityManager,
+            locale: this.props.locale,
             extensionLibrary,
             isTrusted: isTrustedExtension,
             DialogFrame: Modal,
@@ -208,7 +209,7 @@ class TWSecurityManagerComponent extends React.Component {
                     AddonHooks.appStateStore.getState().scratchGui.projectState.loadingState)
             }
         });
-        vm.runtime.on('RUNTIME_DISPOSED', this.handleRuntimeDisposed);
+        this.props.vm.runtime.on('RUNTIME_DISPOSED', this.handleRuntimeDisposed);
     }
 
     componentWillUnmount () {
@@ -254,12 +255,11 @@ class TWSecurityManagerComponent extends React.Component {
                 nextModalCallback();
             } else {
                 this.modalLocked = false;
-                if (!this.isUnmounting) {
-                    this.setState({
+                if (this.isUnmounting) return;
+                this.setState({
                     // only clear type in case other data needs to be accessed
-                        type: null
-                    });
-                }
+                    type: null
+                });
             }
         };
 

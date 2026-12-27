@@ -1,3 +1,5 @@
+/* The host's wrappers keep upstream's indentation inside them, so that merging upstream stays simple. */
+/* eslint-disable indent, react/jsx-indent, react/jsx-indent-props, react/jsx-closing-tag-location, react/jsx-closing-bracket-location, react/jsx-first-prop-new-line, react/jsx-max-props-per-line, react/jsx-wrap-multilines, max-len */
 import React from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
@@ -115,21 +117,22 @@ const Backpack = ({
                             <div className={styles.backpackListInner}>
                                 {contents.map(item => (
                                     <React.Fragment key={item.id}>
-                                        <SpriteSelectorItem
-                                            className={styles.backpackItem}
-                                            costumeURL={item.thumbnailUrl}
-                                            details={item.name}
-                                            dragPayload={item}
-                                            dragType={dragTypeMap[item.type]}
-                                            id={item.id}
-                                            name={intl.formatMessage(labelMap[item.type])}
-                                            selected={false}
-                                            onClick={noop}
-                                            onDeleteButtonClick={onDelete}
-                                            // Currently, renaming sprites is not supported.
-                                            onRenameButtonClick={item.type === 'sprite' ? null : onRename}
-                                        />
-                                        {item.type === 'script' && renderScriptDragHandle?.(item)}
+                                    <SpriteSelectorItem
+                                        className={styles.backpackItem}
+                                        costumeURL={item.thumbnailUrl}
+                                        details={item.name}
+                                        dragPayload={item}
+                                        dragType={dragTypeMap[item.type]}
+                                        id={item.id}
+                                        key={item.id}
+                                        name={intl.formatMessage(labelMap[item.type])}
+                                        selected={false}
+                                        onClick={noop}
+                                        onDeleteButtonClick={onDelete}
+                                        // Currently, renaming sprites is not supported.
+                                        onRenameButtonClick={item.type === 'sprite' ? null : onRename}
+                                    />
+                                    {item.type === 'script' && renderScriptDragHandle?.(item)}
                                     </React.Fragment>
                                 ))}
                                 {showMore && (

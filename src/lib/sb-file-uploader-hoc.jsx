@@ -81,7 +81,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                     try {
                         const [handle] = await this.props.showOpenFilePicker({
                             multiple: false,
-                            types: [
+                            types: getHostIntegration()?.projectFileTypes ?? [
                                 {
                                     description: 'Scratch Project',
                                     accept: {
@@ -159,7 +159,9 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                 if (uploadAllowed) {
                     // Don't update file handle until after confirming replace.
                     const handle = thisFileInput.handle;
-                    if (handle) {
+                    // A host keeps the previous file handle until the new project has loaded.
+                    this.pendingFileHandle = handle || null;
+                    if (handle && !getHostIntegration()) {
                         if (this.fileToUpload.name.endsWith('.sb3')) {
                             this.props.onSetFileHandle(handle);
                         } else {
@@ -207,17 +209,22 @@ const SBFileUploaderHOC = function (WrappedComponent) {
             if (this.fileReader) {
                 this.props.onLoadingStarted();
                 const filename = this.fileToUpload && this.fileToUpload.name;
+                const handle = this.pendingFileHandle;
                 let loadingSuccess = false;
                 let recovered = false;
                 // tw: stop when loading new project
                 this.props.vm.quit();
                 this.props.vm.loadProject(this.fileReader.result)
                     .then(() => {
+                        if (getHostIntegration()) {
+                            this.props.onSetFileHandle(/\.sb3$/i.test(filename || '') ? handle : null);
+                        }
                         if (filename) {
                             const uploadedProjectTitle = this.getProjectTitleFromFilename(filename);
                             this.props.onSetProjectTitle(getHostIntegration()?.loadedProjectTitle?.(
                                 this.props.vm) ?? uploadedProjectTitle);
                         }
+                        getHostIntegration()?.projectFileOpened?.(this.props.vm, this.fileToUpload);
                         this.props.vm.renderer.draw();
                         loadingSuccess = true;
                     })
@@ -246,6 +253,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
             this.inputElement = null;
             this.fileReader = null;
             this.fileToUpload = null;
+            this.pendingFileHandle = null;
         }
         render () {
             const {

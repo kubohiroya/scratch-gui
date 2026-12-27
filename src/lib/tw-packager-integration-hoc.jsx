@@ -24,11 +24,12 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
             window.removeEventListener('message', this.handleMessage);
         }
         handleClickPackager () {
-            if (!this.props.canOpenPackager) return;
-            const upstream = `${PACKAGER_URL}/?import_from=${location.origin}`;
-            // Reserve the window during the user gesture, before the host can serialize.
-            const popup = window.open(this.packager ? 'about:blank' : upstream);
-            if (popup) this.packager?.open(popup, upstream);
+            if (this.props.canOpenPackager) {
+                const upstream = `${PACKAGER_URL}/?import_from=${location.origin}`;
+                // Reserve the window during the user gesture, before the host can serialize.
+                const popup = window.open(this.packager ? 'about:blank' : upstream);
+                if (popup) this.packager?.open(popup, upstream);
+            }
         }
         handleMessage (e) {
             if (this.packager?.handleMessage(e)) return;
@@ -40,11 +41,11 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
                 return;
             }
 
-            if (e.data?.p4?.type !== 'ready-for-import' || !e.source) {
+            const packagerData = e.data.p4;
+            if (packagerData.type !== 'ready-for-import' || !e.source) {
                 return;
             }
 
-            const cancelImport = () => e.source.postMessage({p4: {type: 'cancel-import'}}, e.origin);
             // The packager needs to know that we will be importing something so it can display a loading screen
             e.source.postMessage({
                 p4: {
@@ -52,9 +53,11 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
                 }
             }, e.origin);
 
-            this.props.vm.saveProjectSb3('arraybuffer')
+            (getHostIntegration()?.serializeProjectForExport?.(this.props.vm) ??
+                this.props.vm.saveProjectSb3('arraybuffer'))
                 .then(async buffer => {
-                    if (this.packager && await this.packager.claim(e.source, buffer, cancelImport)) return;
+                    if (this.packager && await this.packager.claim(e.source, buffer, () =>
+                        e.source.postMessage({p4: {type: 'cancel-import'}}, e.origin))) return;
                     const name = `${this.props.reduxProjectTitle}.sb3`;
                     e.source.postMessage({
                         p4: {
@@ -66,7 +69,11 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
                 })
                 .catch(err => {
                     log.error(err);
-                    cancelImport();
+                    e.source.postMessage({
+                        p4: {
+                            type: 'cancel-import'
+                        }
+                    }, e.origin);
                 });
         }
         render () {

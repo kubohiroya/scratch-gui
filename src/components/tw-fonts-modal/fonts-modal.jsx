@@ -2,6 +2,7 @@ import {defineMessages, FormattedMessage, intlShape, injectIntl} from 'react-int
 import PropTypes from 'prop-types';
 import React from 'react';
 import classNames from 'classnames';
+import {getHostIntegration} from '../../addons/hooks.js';
 import Modal from '../../containers/modal.jsx';
 import ManageFont from './manage-font.jsx';
 import AddSystemFont from './add-system-font.jsx';
@@ -15,6 +16,9 @@ const messages = defineMessages({
         id: 'tw.fonts.title'
     }
 });
+
+// A host may offer fonts from the web along with fonts from a file.
+const webFonts = getHostIntegration()?.webFontDialogs;
 
 const FontModal = props => (
     <Modal
@@ -53,7 +57,11 @@ const FontModal = props => (
                         </div>
                     </button>
 
-                    <button
+                    {webFonts ? <webFonts.WebFontButton
+                        className={styles.openButton}
+                        locale={props.intl.locale}
+                        onClick={props.onOpenCustomFonts}
+                    /> : <button
                         className={styles.openButton}
                         onClick={props.onOpenCustomFonts}
                     >
@@ -83,11 +91,17 @@ const FontModal = props => (
                                 />
                             </div>
                         </div>
-                    </button>
+                    </button>}
                 </div>
             ) : props.screen === 'system' ? (
                 <AddSystemFont
                     fontManager={props.fontManager}
+                    onClose={props.onClose}
+                />
+            ) : props.screen === 'custom' && webFonts ? (
+                <webFonts.WebFontForm
+                    manager={props.fontManager}
+                    locale={props.intl.locale}
                     onClose={props.onClose}
                 />
             ) : props.screen === 'custom' ? (
@@ -124,6 +138,7 @@ const FontModal = props => (
                                 <ManageFont
                                     key={index}
                                     system={font.system}
+                                    webFontLabel={font.webFont && webFonts?.webFontLabel(props.intl.locale)}
                                     name={font.name}
                                     family={font.family}
                                     data={font.data}

@@ -95,7 +95,12 @@ class CostumeTab extends React.Component {
             stage
         } = props;
         const target = editingTarget && sprites[editingTarget] ? sprites[editingTarget] : stage;
-        this.state = {selectedCostumeIndex: this.restoreAssetSelection(props, target?.currentCostume || 0)};
+        if (target && target.currentCostume) {
+            this.state = {selectedCostumeIndex: target.currentCostume};
+        } else {
+            this.state = {selectedCostumeIndex: 0};
+        }
+        this.state.selectedCostumeIndex = this.restoreAssetSelection(props, this.state.selectedCostumeIndex);
     }
     componentDidMount () {
         this.rememberAssetSelection();

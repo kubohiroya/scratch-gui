@@ -1,3 +1,5 @@
+/* The host's wrappers keep upstream's indentation inside them, so that merging upstream stays simple. */
+/* eslint-disable indent, react/jsx-indent, react/jsx-indent-props, react/jsx-closing-tag-location, react/jsx-closing-bracket-location, react/jsx-first-prop-new-line, react/jsx-max-props-per-line, react/jsx-wrap-multilines, max-len */
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -112,52 +114,52 @@ const SpriteSelectorComponent = function (props) {
             />}
 
             <TargetListPanel>
-                <SpriteList
-                    compact={compact}
-                    stageTile={stageTile}
-                    editingTarget={editingTarget}
-                    hoveredTarget={hoveredTarget}
-                    items={Object.keys(sprites).map(id => sprites[id])}
-                    raised={raised}
-                    renameSpriteLabel={renameSpriteLabel}
-                    selectedId={selectedId}
-                    onDeleteSprite={onDeleteSprite}
-                    onDrop={onDrop}
-                    onDuplicateSprite={onDuplicateSprite}
-                    onExportSprite={onExportSprite}
-                    onRenameSprite={onRenameSprite}
-                    onSelectSprite={onSelectSprite}
-                />
-                <ActionMenu
-                    className={styles.addButton}
-                    img={spriteIcon}
-                    moreButtons={[
-                        {
-                            title: intl.formatMessage(messages.addSpriteFromFile),
-                            img: fileUploadIcon,
-                            onClick: onFileUploadClick,
-                            fileAccept: '.svg, .png, .bmp, .jpg, .jpeg, .jfif, .webp, .sprite2, .sprite3, .gif',
-                            fileChange: onSpriteUpload,
-                            fileInput: spriteFileInput,
-                            fileMultiple: true
-                        }, {
-                            title: intl.formatMessage(messages.addSpriteFromSurprise),
-                            img: surpriseIcon,
-                            onClick: onSurpriseSpriteClick // TODO need real function for this
-                        }, {
-                            title: intl.formatMessage(messages.addSpriteFromPaint),
-                            img: paintIcon,
-                            onClick: onPaintSpriteClick // TODO need real function for this
-                        }, {
-                            title: intl.formatMessage(messages.addSpriteFromLibrary),
-                            img: searchIcon,
-                            onClick: onNewSpriteClick
-                        }
-                    ]}
-                    title={intl.formatMessage(messages.addSpriteFromLibrary)}
-                    tooltipPlace={isRtl(intl.locale) ? 'right' : 'left'}
-                    onClick={onNewSpriteClick}
-                />
+            <SpriteList
+                compact={compact}
+                stageTile={stageTile}
+                editingTarget={editingTarget}
+                hoveredTarget={hoveredTarget}
+                items={Object.keys(sprites).map(id => sprites[id])}
+                raised={raised}
+                renameSpriteLabel={renameSpriteLabel}
+                selectedId={selectedId}
+                onDeleteSprite={onDeleteSprite}
+                onDrop={onDrop}
+                onDuplicateSprite={onDuplicateSprite}
+                onExportSprite={onExportSprite}
+                onRenameSprite={onRenameSprite}
+                onSelectSprite={onSelectSprite}
+            />
+            <ActionMenu
+                className={styles.addButton}
+                img={spriteIcon}
+                moreButtons={[
+                    {
+                        title: intl.formatMessage(messages.addSpriteFromFile),
+                        img: fileUploadIcon,
+                        onClick: onFileUploadClick,
+                        fileAccept: '.svg, .png, .bmp, .jpg, .jpeg, .jfif, .webp, .sprite2, .sprite3, .gif',
+                        fileChange: onSpriteUpload,
+                        fileInput: spriteFileInput,
+                        fileMultiple: true
+                    }, {
+                        title: intl.formatMessage(messages.addSpriteFromSurprise),
+                        img: surpriseIcon,
+                        onClick: onSurpriseSpriteClick // TODO need real function for this
+                    }, {
+                        title: intl.formatMessage(messages.addSpriteFromPaint),
+                        img: paintIcon,
+                        onClick: onPaintSpriteClick // TODO need real function for this
+                    }, {
+                        title: intl.formatMessage(messages.addSpriteFromLibrary),
+                        img: searchIcon,
+                        onClick: onNewSpriteClick
+                    }
+                ]}
+                title={intl.formatMessage(messages.addSpriteFromLibrary)}
+                tooltipPlace={isRtl(intl.locale) ? 'right' : 'left'}
+                onClick={onNewSpriteClick}
+            />
             </TargetListPanel>
         </Box>
     );
