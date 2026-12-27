@@ -7,11 +7,12 @@ import styles from './sprite-selector-item.css';
 import {ContextMenuTrigger} from 'react-contextmenu';
 import {DangerousMenuItem, ContextMenu, MenuItem, contextMenuPrimitives} from '../context-menu/context-menu.jsx';
 import {FormattedMessage} from 'react-intl';
+import {getHostIntegration} from '../../addons/hooks.js';
 
 // react-contextmenu requires unique id to match trigger and context menu
 let contextMenuId = 0;
 
-const renderSpriteSelectorItem = (props, menuId, editorMenu) => (
+const SpriteSelectorItem = props => (
     <ContextMenuTrigger
         attributes={{
             className: classNames(props.className, styles.spriteSelectorItem, {
@@ -24,7 +25,7 @@ const renderSpriteSelectorItem = (props, menuId, editorMenu) => (
             onTouchStart: props.onMouseDown
         }}
         disable={props.preventContextMenu}
-        id={menuId}
+        id={`${props.name}-${contextMenuId}`}
         ref={props.componentRef}
     >
         {typeof props.number === 'undefined' ? null : (
@@ -54,12 +55,8 @@ const renderSpriteSelectorItem = (props, menuId, editorMenu) => (
                 onClick={props.onDeleteButtonClick}
             />
         ) : null }
-        {editorMenu || props.onDuplicateButtonClick || props.onDeleteButtonClick || props.onExportButtonClick ? (
-            <ContextMenu
-                id={menuId}
-                onShow={editorMenu?.onShow}
-            >
-                {editorMenu?.open}
+        {props.onDuplicateButtonClick || props.onDeleteButtonClick || props.onExportButtonClick ? (
+            <ContextMenu id={`${props.name}-${contextMenuId++}`}>
                 {props.onDuplicateButtonClick ? (
                     <MenuItem onClick={props.onDuplicateButtonClick}>
                         <FormattedMessage
@@ -78,7 +75,7 @@ const renderSpriteSelectorItem = (props, menuId, editorMenu) => (
                         />
                     </MenuItem>
                 ) : null }
-                {editorMenu?.rename ?? (props.onRenameButtonClick ? (
+                {props.onRenameButtonClick ? (
                     <MenuItem onClick={props.onRenameButtonClick}>
                         <FormattedMessage
                             defaultMessage="rename"
@@ -86,7 +83,7 @@ const renderSpriteSelectorItem = (props, menuId, editorMenu) => (
                             id="tw.spriteSelectorItem.rename"
                         />
                     </MenuItem>
-                ) : null)}
+                ) : null}
                 {props.onDeleteButtonClick ? (
                     <DangerousMenuItem onClick={props.onDeleteButtonClick}>
                         <FormattedMessage
@@ -101,12 +98,6 @@ const renderSpriteSelectorItem = (props, menuId, editorMenu) => (
     </ContextMenuTrigger>
 );
 
-const SpriteSelectorItem = props => {
-    const [menuId] = React.useState(() => `${props.name}-${contextMenuId++}`);
-    return renderSpriteSelectorItem(props, menuId,
-        props.renderEditorMenu?.(contextMenuPrimitives, props.onRenameButtonClick, props.targetId));
-};
-
 SpriteSelectorItem.propTypes = {
     className: PropTypes.string,
     componentRef: PropTypes.func,
@@ -119,13 +110,12 @@ SpriteSelectorItem.propTypes = {
     onDuplicateButtonClick: PropTypes.func,
     onExportButtonClick: PropTypes.func,
     onRenameButtonClick: PropTypes.func,
-    renderEditorMenu: PropTypes.func,
     onMouseDown: PropTypes.func,
     onMouseEnter: PropTypes.func,
     onMouseLeave: PropTypes.func,
     preventContextMenu: PropTypes.bool,
-    selected: PropTypes.bool.isRequired,
-    targetId: PropTypes.any // eslint-disable-line react/forbid-prop-types
+    selected: PropTypes.bool.isRequired
 };
 
-export default SpriteSelectorItem;
+export default getHostIntegration()?.extendSpriteSelectorItem?.(SpriteSelectorItem, contextMenuPrimitives) ||
+    SpriteSelectorItem;
