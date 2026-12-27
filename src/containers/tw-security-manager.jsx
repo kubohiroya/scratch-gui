@@ -1,6 +1,4 @@
-import AddonHooks, {getHostIntegration} from '../addons/hooks.js';
-import {setProjectTitle} from '../reducers/project-title';
-import {getIsAnyCreatingNewState} from '../reducers/project-state';
+import {getHostIntegration} from '../addons/hooks.js';
 import React from 'react';
 import PropTypes from 'prop-types';
 import {connect} from 'react-redux';
@@ -178,7 +176,6 @@ class TWSecurityManagerComponent extends React.Component {
             type: null,
             data: null,
             callback: null,
-            cancelValue: false,
             modalCount: 0
         };
     }
@@ -189,41 +186,18 @@ class TWSecurityManagerComponent extends React.Component {
         for (const method of SECURITY_MANAGER_METHODS) {
             vmSecurityManager[method] = propsSecurityManager[method] || this[method];
         }
-        const vm = this.props.vm;
-        this.mountedVM = vm;
-        this.disposeHost = getHostIntegration()?.installSecurityHost?.(vm, {
-            securityManager: propsSecurityManager,
-            locale: this.props.locale,
-            extensionLibrary,
-            isTrusted: isTrustedExtension,
-            DialogFrame: Modal,
-            requestModal: async (render, cancelValue) => {
-                if (this.isUnmounting || this.props.vm !== vm) return cancelValue;
-                const {showModal} = await this.acquireModalLock();
-                return showModal(render, null, cancelValue);
-            },
-            projectState: {
-                getTitle: () => AddonHooks.appStateStore.getState().scratchGui.projectTitle,
-                setTitle: title => AddonHooks.appStateStore.dispatch(setProjectTitle(title)),
-                isNew: () => getIsAnyCreatingNewState(
-                    AddonHooks.appStateStore.getState().scratchGui.projectState.loadingState)
-            }
-        });
         this.props.vm.runtime.on('RUNTIME_DISPOSED', this.handleRuntimeDisposed);
     }
 
     componentWillUnmount () {
-        this.isUnmounting = true;
-        this.mountedVM.runtime.off('RUNTIME_DISPOSED', this.handleRuntimeDisposed);
-        this.handleRuntimeDisposed();
-        this.disposeHost?.().catch(error => log.error('Could not dispose the extension host', error));
+        this.props.vm.runtime.off('RUNTIME_DISPOSED', this.handleRuntimeDisposed);
     }
 
     handleRuntimeDisposed () {
         resetPermissions();
         this.generation++;
         if (this.state.type) {
-            this.state.callback(this.state.cancelValue);
+            this.state.callback(false);
         }
     }
 
@@ -239,7 +213,6 @@ class TWSecurityManagerComponent extends React.Component {
         // closed before it knows if it needs to display another modal.
 
         const generation = this.generation;
-        const vm = this.props.vm;
 
         if (this.modalLocked) {
             await new Promise(resolve => {
@@ -255,7 +228,6 @@ class TWSecurityManagerComponent extends React.Component {
                 nextModalCallback();
             } else {
                 this.modalLocked = false;
-                if (this.isUnmounting) return;
                 this.setState({
                     // only clear type in case other data needs to be accessed
                     type: null
@@ -263,23 +235,22 @@ class TWSecurityManagerComponent extends React.Component {
             }
         };
 
-        const showModal = async (type, data, cancelValue = false) => {
-            if (generation !== this.generation || this.props.vm !== vm || this.isUnmounting) {
+        const showModal = async (type, data) => {
+            if (generation !== this.generation) {
                 // Request is from a previous project.
                 releaseLock();
-                return cancelValue;
+                return false;
             }
             const result = await new Promise(resolve => {
                 this.setState(oldState => ({
                     type,
                     data,
                     callback: resolve,
-                    cancelValue,
                     modalCount: oldState.modalCount + 1
                 }));
             });
             releaseLock();
-            return generation === this.generation && this.props.vm === vm ? result : cancelValue;
+            return result && generation === this.generation;
         };
 
         return {
@@ -301,9 +272,6 @@ class TWSecurityManagerComponent extends React.Component {
      * @returns {string} The VM worker mode to use
      */
     getSandboxMode (url) {
-        const reviewedMode = getHostIntegration()?.getPlusReviewedMode?.(
-            this.props.vm.extensionManager.securityManager, url);
-        if (reviewedMode) return reviewedMode;
         if (isTrustedExtension(url)) {
             log.info(`Loading extension ${url} unsandboxed`);
             return 'unsandboxed';
@@ -510,9 +478,6 @@ class TWSecurityManagerComponent extends React.Component {
     }
 
     render () {
-        if (typeof this.state.type === 'function') {
-            return this.state.type(this.state.callback, this.props.locale);
-        }
         if (this.state.type) {
             return (
                 <SecurityManagerModal
@@ -529,7 +494,6 @@ class TWSecurityManagerComponent extends React.Component {
 }
 
 TWSecurityManagerComponent.propTypes = {
-    locale: PropTypes.string,
     vm: PropTypes.shape({
         runtime: PropTypes.shape({
             on: PropTypes.func.isRequired,
@@ -552,8 +516,7 @@ TWSecurityManagerComponent.defaultProps = {
 };
 
 const mapStateToProps = state => ({
-    vm: state.scratchGui.vm,
-    locale: state.locales.locale
+    vm: state.scratchGui.vm
 });
 
 const mapDispatchToProps = () => ({});
@@ -561,7 +524,9 @@ const mapDispatchToProps = () => ({});
 const ConnectedSecurityManagerComponent = connect(
     mapStateToProps,
     mapDispatchToProps
-)(TWSecurityManagerComponent);
+)(getHostIntegration()?.extendSecurityManager?.(TWSecurityManagerComponent, {
+    isTrustedExtension, extensionLibrary, Modal
+}) || TWSecurityManagerComponent);
 
 export {
     ConnectedSecurityManagerComponent as default,

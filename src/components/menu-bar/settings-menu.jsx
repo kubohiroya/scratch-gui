@@ -17,28 +17,6 @@ import styles from './settings-menu.css';
 import dropdownCaret from './dropdown-caret.svg';
 import settingsIcon from './icon--settings.svg';
 
-export const SettingsMenuItems = ({
-    canChangeLanguage,
-    canChangeTheme,
-    onClickDesktopSettings,
-    onOpenCustomSettings,
-    onRequestClose
-}) => (
-    <MenuSection>
-        {canChangeLanguage && <LanguageMenu onRequestCloseSettings={onRequestClose} />}
-        {canChangeTheme && (
-            <React.Fragment>
-                <TWGuiThemeMenu />
-                <TWBlocksThemeMenu
-                    onOpenCustomSettings={onOpenCustomSettings}
-                />
-                <TWAccentThemeMenu />
-            </React.Fragment>
-        )}
-        {onClickDesktopSettings && <TWDesktopSettings onClick={onClickDesktopSettings} />}
-    </MenuSection>
-);
-
 const SettingsMenu = ({
     canChangeLanguage,
     canChangeTheme,
@@ -78,13 +56,19 @@ const SettingsMenu = ({
             open={settingsMenuOpen}
             place={isRtl ? 'left' : 'right'}
         >
-            <SettingsMenuItems
-                canChangeLanguage={canChangeLanguage}
-                canChangeTheme={canChangeTheme}
-                onClickDesktopSettings={onClickDesktopSettings}
-                onOpenCustomSettings={onOpenCustomSettings}
-                onRequestClose={onRequestClose}
-            />
+            <MenuSection>
+                {canChangeLanguage && <LanguageMenu onRequestCloseSettings={onRequestClose} />}
+                {canChangeTheme && (
+                    <React.Fragment>
+                        <TWGuiThemeMenu />
+                        <TWBlocksThemeMenu
+                            onOpenCustomSettings={onOpenCustomSettings}
+                        />
+                        <TWAccentThemeMenu />
+                    </React.Fragment>
+                )}
+                {onClickDesktopSettings && <TWDesktopSettings onClick={onClickDesktopSettings} />}
+            </MenuSection>
         </MenuBarMenu>
     </MenuLabel>
 );
@@ -99,7 +83,5 @@ SettingsMenu.propTypes = {
     onRequestOpen: PropTypes.func,
     settingsMenuOpen: PropTypes.bool
 };
-
-SettingsMenuItems.propTypes = SettingsMenu.propTypes;
 
 export default SettingsMenu;
