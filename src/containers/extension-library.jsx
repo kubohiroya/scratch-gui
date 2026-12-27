@@ -1,4 +1,3 @@
-import {getHostIntegration} from '../addons/hooks.js';
 import bindAll from 'lodash.bindall';
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -15,6 +14,7 @@ import extensionTags from '../lib/libraries/tw-extension-tags';
 
 import LibraryComponent from '../components/library/library.jsx';
 import extensionIcon from '../components/action-menu/icon--sprite.svg';
+import {getHostIntegration} from '../addons/hooks.js';
 
 const messages = defineMessages({
     extensionTitle: {
@@ -23,9 +23,6 @@ const messages = defineMessages({
         id: 'gui.extensionLibrary.chooseAnExtension'
     }
 });
-const host = getHostIntegration();
-const customTab = host?.hostLibraryTab?.(host.hostIntegration?.());
-const libraryTags = customTab ? extensionTags.concat(customTab.tagProps) : extensionTags;
 
 const toLibraryItem = extension => {
     if (typeof extension === 'object') {
@@ -92,12 +89,9 @@ class ExtensionLibrary extends React.PureComponent {
     constructor (props) {
         super(props);
         bindAll(this, [
-            'handleItemSelect',
-            'handleBusyChange',
-            'renderCustomContent'
+            'handleItemSelect'
         ]);
         this.state = {
-            busy: false,
             gallery: cachedGallery,
             galleryError: null,
             galleryTimedOut: false
@@ -162,12 +156,6 @@ class ExtensionLibrary extends React.PureComponent {
             }
         }
     }
-    handleBusyChange (busy) {
-        this.setState({busy});
-    }
-    renderCustomContent (filterQuery) {
-        return customTab.render(filterQuery, this.props, this.handleBusyChange);
-    }
     render () {
         let library = null;
         if (this.state.gallery || this.state.galleryError || this.state.galleryTimedOut) {
@@ -191,15 +179,11 @@ class ExtensionLibrary extends React.PureComponent {
 
         return (
             <LibraryComponent
-                busy={this.state.busy}
-                customClasses={customTab?.classes}
-                customTag={customTab?.tagProps.tag}
-                renderCustomContent={customTab ? this.renderCustomContent : null}
                 data={library}
                 filterable
                 persistableKey="extensionId"
                 id="extensionLibrary"
-                tags={libraryTags}
+                tags={extensionTags}
                 title={this.props.intl.formatMessage(messages.extensionTitle)}
                 visible={this.props.visible}
                 onItemSelected={this.handleItemSelect}
@@ -219,4 +203,4 @@ ExtensionLibrary.propTypes = {
     vm: PropTypes.instanceOf(VM).isRequired
 };
 
-export default injectIntl(ExtensionLibrary);
+export default injectIntl(getHostIntegration()?.extendExtensionLibrary?.(ExtensionLibrary) || ExtensionLibrary);
