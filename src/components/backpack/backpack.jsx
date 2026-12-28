@@ -1,5 +1,3 @@
-/* The host's wrappers keep upstream's indentation inside them, so that merging upstream stays simple. */
-/* eslint-disable indent, react/jsx-indent, react/jsx-indent-props, react/jsx-closing-tag-location, react/jsx-closing-bracket-location, react/jsx-first-prop-new-line, react/jsx-max-props-per-line, react/jsx-wrap-multilines, max-len */
 import React from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
@@ -57,8 +55,7 @@ const Backpack = ({
     onRename,
     onMouseEnter,
     onMouseLeave,
-    onMore,
-    renderScriptDragHandle
+    onMore
 }) => (
     <div className={styles.backpackContainer}>
         <div
@@ -115,7 +112,6 @@ const Backpack = ({
                         contents.length > 0 ? (
                             <div className={styles.backpackListInner}>
                                 {contents.map(item => (
-                                    <React.Fragment key={item.id}>
                                     <SpriteSelectorItem
                                         className={styles.backpackItem}
                                         costumeURL={item.thumbnailUrl}
@@ -131,8 +127,6 @@ const Backpack = ({
                                         // Currently, renaming sprites is not supported.
                                         onRenameButtonClick={item.type === 'sprite' ? null : onRename}
                                     />
-                                    {item.type === 'script' && renderScriptDragHandle?.(item)}
-                                    </React.Fragment>
                                 ))}
                                 {showMore && (
                                     <button
@@ -183,7 +177,6 @@ Backpack.propTypes = {
     onMouseEnter: PropTypes.func,
     onMouseLeave: PropTypes.func,
     onToggle: PropTypes.func,
-    renderScriptDragHandle: PropTypes.func,
     showMore: PropTypes.bool
 };
 
