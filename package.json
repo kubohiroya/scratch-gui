@@ -76,7 +76,7 @@
     "redux-throttle": "0.1.1",
     "scratch-audio": "github:TurboWarp/scratch-audio#develop",
     "scratch-blocks": "github:TurboWarp/scratch-blocks#develop",
-    "scratch-paint": "git+https://github.com/kubohiroya/scratch-paint.git#675140e25a9e558a963502af805220ae1005b046",
+    "scratch-paint": "git+https://github.com/kubohiroya/scratch-paint.git#0baf87ee226467b9ab47d8799488a3651f749f87",
     "scratch-render": "github:TurboWarp/scratch-render#develop",
     "scratch-vm": "git+https://github.com/kubohiroya/scratch-vm.git#5738dfb23679f87018b036e294d28e0d4220ccfd",
     "style-loader": "^4.0.0",
