@@ -1,5 +1,3 @@
-import {getHostIntegration} from '../addons/hooks.js';
-
 const OPEN_MODAL = 'scratch-gui/modals/OPEN_MODAL';
 const CLOSE_MODAL = 'scratch-gui/modals/CLOSE_MODAL';
 
@@ -38,8 +36,7 @@ const initialState = {
     [MODAL_RESTORE_POINTS]: false,
     [MODAL_FONTS]: false,
     [MODAL_UNKNOWN_PLATFORM]: false,
-    [MODAL_INVALID_PROJECT]: false,
-    ...getHostIntegration()?.hostModalDefaults?.(getHostIntegration()?.hostIntegration?.())
+    [MODAL_INVALID_PROJECT]: false
 };
 
 const reducer = function (state, action) {
@@ -171,10 +168,7 @@ const closeUnknownPlatformModal = function () {
 const closeInvalidProjectModal = function () {
     return closeModal(MODAL_INVALID_PROJECT);
 };
-
 export {
-    openModal as openHostModal,
-    closeModal as closeHostModal,
     reducer as default,
     initialState as modalsInitialState,
     openBackdropLibrary,

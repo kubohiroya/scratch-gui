@@ -1,4 +1,3 @@
-import {getHostIntegration} from '../addons/hooks.js';
 import bindAll from 'lodash.bindall';
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -11,6 +10,7 @@ import {setFileHandle} from '../reducers/tw';
 import {getIsShowingProject} from '../reducers/project-state';
 import log from '../lib/log';
 import {getShowSaveFilePicker} from '../lib/tw-file-system-access';
+import {getHostIntegration} from '../addons/hooks.js';
 
 // from sb-file-uploader-hoc.jsx
 const getProjectTitleFromFilename = fileInputFilename => {
@@ -72,8 +72,6 @@ class SB3Downloader extends React.Component {
             'saveToLastFile',
             'saveToLastFileOrNew'
         ]);
-        // A host may prepare, guard and finish the saves that this component writes.
-        this.hostSave = getHostIntegration()?.connectProjectSave?.(this, downloadBlob);
     }
     startedSaving () {
         this.props.onShowSavingAlert();
@@ -89,7 +87,6 @@ class SB3Downloader extends React.Component {
         if (!this.props.canSaveProject) {
             return;
         }
-        if (this.hostSave) return this.hostSave.downloadProject();
         this.startedSaving();
         this.props.vm.saveProjectSb3().then(content => {
             this.finishedSaving();
@@ -140,7 +137,6 @@ class SB3Downloader extends React.Component {
         if (!this.props.canSaveProject) {
             return;
         }
-        if (this.hostSave) return this.hostSave.saveToHandle(handle);
 
         const writable = await handle.createWritable();
         this.startedSaving();
@@ -263,12 +259,10 @@ class SB3Downloader extends React.Component {
                 saveAsNew: this.saveAsNew,
                 saveToLastFile: this.saveToLastFile,
                 saveToLastFileOrNew: this.saveToLastFileOrNew,
-                smartSave: this.saveToLastFileOrNew,
-                ...this.hostSave?.menuProps()
+                smartSave: this.saveToLastFileOrNew
             } : {
                 available: false,
-                smartSave: this.downloadProject,
-                ...this.hostSave?.menuProps()
+                smartSave: this.downloadProject
             }
         );
     }
@@ -327,4 +321,4 @@ const mapDispatchToProps = dispatch => ({
 export default connect(
     mapStateToProps,
     mapDispatchToProps
-)(SB3Downloader);
+)(getHostIntegration()?.extendProjectSaver?.(SB3Downloader, downloadBlob) || SB3Downloader);

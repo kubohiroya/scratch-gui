@@ -3,8 +3,8 @@ import PropTypes from 'prop-types';
 import {connect} from 'react-redux';
 import bindAll from 'lodash.bindall';
 import VM from 'scratch-vm';
-import {getHostIntegration} from '../addons/hooks.js';
 import log from './log';
+import {getHostIntegration} from '../addons/hooks.js';
 import {defineMessages, intlShape, injectIntl} from 'react-intl';
 
 import {
@@ -129,9 +129,7 @@ class FileHashRouter extends HashRouter {
             newHash += `?${hashQuery}`;
         }
 
-        // A host may keep the editor URL while its stage is fullscreen. Direct fullscreen links still work.
-        const keepPath = getHostIntegration()?.keepEditorPathInFullscreen && location.pathname === this.editorPath;
-        if (isFullScreen && !keepPath) {
+        if (isFullScreen && !(getHostIntegration()?.keepEditorPathInFullscreen && location.pathname === this.editorPath)) {
             newPathname = this.fullscreenPath;
         } else if (isPlayerOnly) {
             newPathname = this.playerPath;

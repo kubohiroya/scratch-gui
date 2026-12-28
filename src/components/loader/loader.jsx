@@ -107,7 +107,6 @@ class LoaderComponent extends React.Component {
         this.messageEl = message;
     }
     render () {
-        const ProjectLoadProgress = getHostIntegration()?.ProjectLoadProgress;
         return (
             <div
                 className={classNames(styles.background, {
@@ -137,17 +136,10 @@ class LoaderComponent extends React.Component {
                         {mainMessages[this.props.messageId]}
                     </div>
 
-                    {ProjectLoadProgress ? <div className={styles.message}>
-                        <ProjectLoadProgress
-                            vm={this.props.vm}
-                            locale={this.props.intl.locale}
-                        >
-                            <span ref={this.messageRef} />
-                        </ProjectLoadProgress>
-                    </div> : <div
+                    <div
                         className={styles.message}
                         ref={this.messageRef}
-                    />}
+                    />
 
                     <div className={styles.barOuter}>
                         <div
@@ -193,4 +185,4 @@ const mapDispatchToProps = () => ({});
 export default connect(
     mapStateToProps,
     mapDispatchToProps
-)(injectIntl(LoaderComponent));
+)(injectIntl(getHostIntegration()?.extendLoader?.(LoaderComponent) || LoaderComponent));

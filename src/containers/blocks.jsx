@@ -29,9 +29,7 @@ import {
     closeExtensionLibrary,
     openSoundRecorder,
     openConnectionModal,
-    openCustomExtensionModal,
-    openHostModal,
-    closeHostModal
+    openCustomExtensionModal
 } from '../reducers/modals';
 import {activateCustomProcedures, deactivateCustomProcedures} from '../reducers/custom-procedures';
 import {setConnectionModalExtensionId} from '../reducers/connection-modal';
@@ -843,7 +841,6 @@ export default injectIntl(errorBoundaryHOC('Blocks')(
     connect(
         mapStateToProps,
         mapDispatchToProps
-    )(LoadScratchBlocksHOC(getHostIntegration()?.extendBlocks?.(Blocks, {
-        ModalComponent: Modal, openHostModal, closeHostModal, onError: error => log.error(error)
-    }) || Blocks))
+    )(LoadScratchBlocksHOC(getHostIntegration()?.extendBlocks?.(Blocks,
+        {ModalComponent: Modal, onError: error => log.error(error)}) || Blocks))
 ));

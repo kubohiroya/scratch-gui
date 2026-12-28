@@ -1,5 +1,4 @@
 import {ContextMenuTrigger} from 'react-contextmenu';
-import {ContextMenu, MenuItem, contextMenuPrimitives} from '../context-menu/context-menu.jsx';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -7,6 +6,7 @@ import {defineMessages, intlShape, injectIntl, FormattedMessage} from 'react-int
 
 import Box from '../box/box.jsx';
 import ActionMenu from '../action-menu/action-menu.jsx';
+import {ContextMenu, MenuItem, contextMenuPrimitives} from '../context-menu/context-menu.jsx';
 import styles from './stage-selector.css';
 import {isRtl} from '@turbowarp/scratch-l10n';
 import {getHostIntegration} from '../../addons/hooks.js';
@@ -153,6 +153,5 @@ StageSelector.propTypes = {
     url: PropTypes.string
 };
 
-export default injectIntl(getHostIntegration()?.extendStageSelector?.(StageSelector, {
-    host: getHostIntegration(), ContextMenuTrigger, ContextMenu, MenuItem, contextMenuPrimitives
-}) || StageSelector);
+export default injectIntl(getHostIntegration()?.extendStageSelector?.(StageSelector, {host: getHostIntegration(),
+    ContextMenuTrigger, ContextMenu, MenuItem, contextMenuPrimitives}) || StageSelector);

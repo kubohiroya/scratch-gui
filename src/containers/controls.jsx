@@ -1,4 +1,3 @@
-import {getHostIntegration} from '../addons/hooks.js';
 import bindAll from 'lodash.bindall';
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -52,7 +51,6 @@ class Controls extends React.Component {
             <ControlsComponent
                 {...props}
                 active={projectRunning && isStarted}
-                afterStop={getHostIntegration()?.renderStageControls?.({vm: this.props.vm, isSmall: props.isSmall})}
                 turbo={turbo}
                 onGreenFlagClick={this.handleGreenFlagClick}
                 onStopAllClick={this.handleStopAllClick}
