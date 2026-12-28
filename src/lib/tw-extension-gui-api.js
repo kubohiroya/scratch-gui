@@ -36,15 +36,7 @@ const implementGuiAPI = Scratch => {
          */
         getBlocklyEagerly: () => LazyScratchBlocks.load()
     };
-    if (getHostIntegration()?.createPreviewVm) {
-        Scratch.gui.createPreviewVm = () => getHostIntegration().createPreviewVm(Scratch.vm.constructor);
-    }
-    // Left undefined when the host supplied no service, so an extension can tell that this build
-    // offers no stage controls rather than calling into a stub that silently does nothing.
-    const stage = getHostIntegration()?.hostStageControls?.(Scratch.vm, getHostIntegration()?.hostIntegration?.());
-    if (stage) Scratch.gui.stageControls = stage.api;
-    const blockEditor = getHostIntegration()?.getBlockEditorService?.(Scratch.vm);
-    if (blockEditor) Scratch.gui.blockEditors = blockEditor.api;
+    getHostIntegration()?.extendGuiAPI?.(Scratch);
 };
 
 export default implementGuiAPI;

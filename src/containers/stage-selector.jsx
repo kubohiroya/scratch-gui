@@ -1,7 +1,3 @@
-import {getHostIntegration} from '../addons/hooks.js';
-import Zip from '@turbowarp/jszip';
-import {deserializeBlocks} from 'scratch-vm/src/serialization/sb3';
-
 import bindAll from 'lodash.bindall';
 import omit from 'lodash.omit';
 import PropTypes from 'prop-types';
@@ -174,13 +170,6 @@ class StageSelector extends React.Component {
         ]);
         return (
             <DroppableStage
-                stageMenu={getHostIntegration()?.hostStageTransferMenu?.({
-                    vm: this.props.vm,
-                    locale: this.props.intl.locale,
-                    document,
-                    Zip,
-                    deserializeBlocks
-                }, getHostIntegration()?.hostIntegration?.())}
                 componentRef={this.setRef}
                 fileInputRef={this.setFileInput}
                 url={this.props.asset && this.props.asset.encodeDataURI()}
