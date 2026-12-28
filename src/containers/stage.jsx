@@ -410,7 +410,7 @@ class Stage extends React.Component {
     onStopDrag (mouseX, mouseY) {
         const dragId = this.state.dragId;
         const commonStopDragActions = () => {
-            this.props.vm.stopDrag(dragId, getHostIntegration()?.canSelectStageSprite?.(this.props.vm));
+            this.props.vm.stopDrag(dragId);
             this.setState({
                 isDragging: false,
                 dragOffset: null,
