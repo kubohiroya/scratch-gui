@@ -41,7 +41,6 @@ class RecordModal extends React.Component {
         };
     }
     handleRecord () {
-        this.recordingTarget = getHostIntegration()?.captureRecordingTarget?.(this.props.vm);
         this.setState({recording: true});
     }
     handleStopRecording (samples, sampleRate, levels, trimStart, trimEnd) {
@@ -75,12 +74,10 @@ class RecordModal extends React.Component {
             const clippedSamples = this.state.samples.slice(startIndex, endIndex);
 
             encodeAndAddSoundToVM(this.props.vm, clippedSamples, this.state.sampleRate, 'recording1',
-                targetId => {
+                () => {
                     this.props.onClose();
-                    // The recording went to the sprite it was started for, which may not be the one shown now.
-                    if (this.recordingTarget && (!targetId || targetId !== this.props.vm.editingTarget?.id)) return;
                     this.props.onNewSound();
-                }, this.recordingTarget);
+                });
         });
     }
     handleCancel () {
@@ -132,4 +129,4 @@ const mapDispatchToProps = dispatch => ({
 export default connect(
     mapStateToProps,
     mapDispatchToProps
-)(RecordModal);
+)(getHostIntegration()?.extendRecordModal?.(RecordModal) || RecordModal);
