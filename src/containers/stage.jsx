@@ -291,7 +291,7 @@ class Stage extends React.Component {
             // Immediately update the color picker info
             this.setState({colorInfo: this.getColorInfo(this.pickX, this.pickY)});
         } else {
-            const isTouchEvent = e.type === 'touchstart';
+            const isTouchEvent = window.TouchEvent && e instanceof TouchEvent;
             if (e.button === 0 || isTouchEvent) {
                 this.setState({
                     mouseDown: true,
@@ -315,7 +315,9 @@ class Stage extends React.Component {
                 // Prevent default to prevent touch from dragging page
                 e.preventDefault();
                 // But we do want any active input to be blurred
-                this.canvas.ownerDocument.activeElement?.blur?.();
+                if (document.activeElement && document.activeElement.blur) {
+                    document.activeElement.blur();
+                }
             }
         }
     }
