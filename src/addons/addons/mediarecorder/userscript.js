@@ -346,10 +346,7 @@ export default async ({ addon, console, msg }) => {
         }
       });
     }
-    // Each pass may follow a language change, and the host shows an idle button by its current text.
-    if (getHostIntegration() && !isRecording && !isWaitingForFlag) recordElem.textContent = msg("record");
-    if (!getHostIntegration()?.setRecordMenuButton?.(addon.tab.traps.vm, recordElem, msg("record"))) {
-      elem.parentElement.appendChild(recordElem);
-    }
+    elem.parentElement.appendChild(recordElem);
+    getHostIntegration()?.setRecordMenuButton?.(addon.tab.traps.vm, recordElem, msg("record"));
   }
 };
