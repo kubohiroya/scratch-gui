@@ -1,13 +1,12 @@
-import {getHostIntegration} from '../addons/hooks.js';
 import React from 'react';
 import {connect} from 'react-redux';
 import PropTypes from 'prop-types';
 import log from './log';
 import {getIsShowingProject} from '../reducers/project-state';
+import {getHostIntegration} from '../addons/hooks.js';
 
 const PACKAGER_URL = 'https://packager.turbowarp.org';
 const PACKAGER_ORIGIN = PACKAGER_URL;
-const connectPackager = getHostIntegration()?.hostProjectPackager;
 
 const PackagerIntegrationHOC = function (WrappedComponent) {
     class PackagerIntegrationComponent extends React.Component {
@@ -15,7 +14,6 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
             super(props);
             this.handleClickPackager = this.handleClickPackager.bind(this);
             this.handleMessage = this.handleMessage.bind(this);
-            this.packager = connectPackager?.(() => this.props.vm, () => this.props.reduxProjectTitle);
         }
         componentDidMount () {
             window.addEventListener('message', this.handleMessage);
@@ -25,14 +23,10 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
         }
         handleClickPackager () {
             if (this.props.canOpenPackager) {
-                const upstream = `${PACKAGER_URL}/?import_from=${location.origin}`;
-                // Reserve the window during the user gesture, before the host can serialize.
-                const popup = window.open(this.packager ? 'about:blank' : upstream);
-                if (popup) this.packager?.open(popup, upstream);
+                window.open(`${PACKAGER_URL}/?import_from=${location.origin}`);
             }
         }
         handleMessage (e) {
-            if (this.packager?.handleMessage(e)) return;
             if (e.origin !== PACKAGER_ORIGIN) {
                 return;
             }
@@ -42,7 +36,7 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
             }
 
             const packagerData = e.data.p4;
-            if (packagerData.type !== 'ready-for-import' || !e.source) {
+            if (packagerData.type !== 'ready-for-import') {
                 return;
             }
 
@@ -53,11 +47,8 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
                 }
             }, e.origin);
 
-            (getHostIntegration()?.serializeProjectForExport?.(this.props.vm) ??
-                this.props.vm.saveProjectSb3('arraybuffer'))
-                .then(async buffer => {
-                    if (this.packager && await this.packager.claim(e.source, buffer, () =>
-                        e.source.postMessage({p4: {type: 'cancel-import'}}, e.origin))) return;
+            this.props.vm.saveProjectSb3('arraybuffer')
+                .then(buffer => {
                     const name = `${this.props.reduxProjectTitle}.sb3`;
                     e.source.postMessage({
                         p4: {
@@ -105,7 +96,7 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
     return connect(
         mapStateToProps,
         mapDispatchToProps
-    )(PackagerIntegrationComponent);
+    )(getHostIntegration()?.extendPackagerIntegration?.(PackagerIntegrationComponent, PACKAGER_URL) || PackagerIntegrationComponent);
 };
 
 export {
