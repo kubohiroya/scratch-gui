@@ -276,7 +276,6 @@ class CostumeTab extends React.Component {
         })) : [];
         return (
             <AssetPanel
-                assetSelection={this.props.assetSelection}
                 buttons={[
                     {
                         title: intl.formatMessage(addLibraryMessage),
@@ -308,7 +307,6 @@ class CostumeTab extends React.Component {
                         onClick: addLibraryFunc
                     }
                 ]}
-                listActions={isStage ? getHostIntegration()?.BackdropListActions : null}
                 dragType={DragConstants.COSTUME}
                 isRtl={isRtl}
                 items={costumeData}
@@ -332,7 +330,6 @@ class CostumeTab extends React.Component {
 }
 
 CostumeTab.propTypes = {
-    assetSelection: PropTypes.shape({}),
     dispatchUpdateRestore: PropTypes.func,
     editingTarget: PropTypes.string,
     intl: intlShape,

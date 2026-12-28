@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {defineMessages, injectIntl, intlShape} from 'react-intl';
 
+import {getHostIntegration} from '../../addons/hooks.js';
 import GreenFlag from '../green-flag/green-flag.jsx';
 import StopAll from '../stop-all/stop-all.jsx';
 import TurboMode from '../turbo-mode/turbo-mode.jsx';
@@ -26,7 +27,6 @@ const messages = defineMessages({
 const Controls = function (props) {
     const {
         active,
-        afterStop,
         className,
         intl,
         onGreenFlagClick,
@@ -52,7 +52,6 @@ const Controls = function (props) {
                 title={intl.formatMessage(messages.stopTitle)}
                 onClick={onStopAllClick}
             />
-            {afterStop}
             {turbo ? (
                 <TurboMode isSmall={isSmall} />
             ) : null}
@@ -68,7 +67,6 @@ const Controls = function (props) {
 
 Controls.propTypes = {
     active: PropTypes.bool,
-    afterStop: PropTypes.node,
     className: PropTypes.string,
     intl: intlShape.isRequired,
     onGreenFlagClick: PropTypes.func.isRequired,
@@ -85,4 +83,4 @@ Controls.defaultProps = {
     isSmall: false
 };
 
-export default injectIntl(Controls);
+export default injectIntl(getHostIntegration()?.extendControls?.(Controls, getHostIntegration()) || Controls);

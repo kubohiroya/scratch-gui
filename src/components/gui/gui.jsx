@@ -581,12 +581,5 @@ const mapStateToProps = state => ({
 export default injectIntl(connect(
     mapStateToProps
 )(getHostIntegration()?.extendGUI?.(GUIComponent, {
-    host: getHostIntegration(),
-    CostumeTab,
-    SoundTab,
-    LazyScratchBlocks,
-    log,
-    getStageDimensions,
-    getMinWidth,
-    styles
+    host: getHostIntegration(), LazyScratchBlocks, log, getStageDimensions, getMinWidth, styles
 }) || GUIComponent));

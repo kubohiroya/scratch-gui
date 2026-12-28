@@ -227,7 +227,6 @@ class SoundTab extends React.Component {
 
         return (
             <AssetPanel
-                assetSelection={this.props.assetSelection}
                 buttons={isSupported ? [{
                     title: intl.formatMessage(messages.addSound),
                     img: addSoundFromLibraryIcon,
@@ -288,7 +287,6 @@ class SoundTab extends React.Component {
 }
 
 SoundTab.propTypes = {
-    assetSelection: PropTypes.shape({}),
     dispatchUpdateRestore: PropTypes.func,
     editingTarget: PropTypes.string,
     intl: intlShape,
