@@ -78,7 +78,7 @@
     "scratch-blocks": "github:TurboWarp/scratch-blocks#develop",
     "scratch-paint": "git+https://github.com/kubohiroya/scratch-paint.git#0baf87ee226467b9ab47d8799488a3651f749f87",
     "scratch-render": "github:TurboWarp/scratch-render#develop",
-    "scratch-vm": "git+https://github.com/kubohiroya/scratch-vm.git#11fd2a293402f4a4fa4018f7a6b013db2be0f98f",
+    "scratch-vm": "git+https://github.com/kubohiroya/scratch-vm.git#87679cf9d3b9c342d03208fd24a8a4f7eb975050",
     "style-loader": "^4.0.0",
     "text-encoding": "0.7.0",
     "to-style": "1.3.3",
