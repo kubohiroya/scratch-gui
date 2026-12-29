@@ -210,13 +210,12 @@ export default async function ({ addon, console, msg }) {
   interfaceFooter.appendChild(footerButtonContainer);
   // TW: append compilerWarning after interfaceHeader
   interfaceContainer.append(interfaceHeader, compilerWarning, tabContentContainer, interfaceFooter);
-  const hostInterface = {
+  document.body.append(interfaceContainer);
+  getHostIntegration()?.setDebuggerInterface?.(vm, {
     element: interfaceContainer,
     setVisible: setInterfaceVisible,
-    getLocale: () => addon.tab.redux.state?.locales?.locale,
     observe: { paused: isPaused, thread: getRunningThread, logs: (limit) => logsTab?.readLogs(limit) },
-  };
-  if (!getHostIntegration()?.setDebuggerInterface?.(vm, hostInterface)) document.body.append(interfaceContainer);
+  });
   moveInterface(0, 0); // necessary to initialize position if running scratch-gui locally
 
   const createIconButton = ({ text, icon, description }) => {
@@ -763,13 +762,11 @@ export default async function ({ addon, console, msg }) {
       }
     );
     if (addon.tab.editorMode === "editor") {
-      if (!getHostIntegration()?.setDebuggerMenuButton?.(vm, debuggerButtonOuter)) {
-        addon.tab.appendToSharedSpace({ space: "stageHeader", element: debuggerButtonOuter, order: 0 });
-      }
+      addon.tab.appendToSharedSpace({ space: "stageHeader", element: debuggerButtonOuter, order: 0 });
     } else {
-      getHostIntegration()?.setDebuggerMenuButton?.(vm, null);
       debuggerButtonOuter.remove();
       setInterfaceVisible(false);
     }
+    getHostIntegration()?.setDebuggerMenuButton?.(vm, addon.tab.editorMode === "editor" ? debuggerButtonOuter : null);
   }
 }
